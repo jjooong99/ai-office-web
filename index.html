@@ -1240,14 +1240,19 @@
   });
   $("#input").addEventListener("input", () => { S.mi = 0; autosize(); syncSend(); renderMention(); });
   $("#input").addEventListener("keyup", e => { if (e.key === "ArrowLeft" || e.key === "ArrowRight" || e.key === "Backspace") renderMention(); });
+  const touchOnly = () => matchMedia("(pointer: coarse)").matches && !matchMedia("(any-pointer: fine)").matches;
   $("#input").addEventListener("keydown", e => {
-    const pop = $("#mentionPop"); if (pop.hidden) return;
-    const n = pop.querySelectorAll("button").length;
-    if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); S.mi = ((S.mi || 0) + (e.key === "ArrowDown" ? 1 : n - 1)) % n; renderMention(); }
-    else if (e.key === "Tab" || (e.key === "Enter" && !e.isComposing && e.keyCode !== 229)) { e.preventDefault(); const b = pop.querySelector(".sel") || pop.querySelector("button"); b && pickMention(b.dataset.name); }
-    else if (e.key === "Escape") { pop.hidden = true; }
+    const composing = e.isComposing || e.keyCode === 229;
+    const pop = $("#mentionPop");
+    if (!pop.hidden) {  // @ 멘션 목록이 열려 있을 때: 방향키로 고르고 Enter/Tab으로 입력창에 넣는다 (전송하지 않음)
+      const n = pop.querySelectorAll("button").length;
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); S.mi = ((S.mi || 0) + (e.key === "ArrowDown" ? 1 : n - 1)) % n; renderMention(); return; }
+      if (e.key === "Tab" || (e.key === "Enter" && !composing && !e.shiftKey)) { e.preventDefault(); const b = pop.querySelector(".sel") || pop.querySelector("button"); b && pickMention(b.dataset.name); return; }
+      if (e.key === "Escape") { pop.hidden = true; return; }
+    }
+    // Enter = 전송, Shift+Enter = 줄바꿈 (터치 전용 기기에서는 Enter가 줄바꿈)
+    if (e.key === "Enter" && !e.shiftKey && !composing && !touchOnly()) { e.preventDefault(); send(); }
   });
-  $("#input").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing && e.keyCode !== 229 && isWide() && $("#mentionPop").hidden) { e.preventDefault(); send(); } });
   (function roomMenu() {
     const body = $("#listBody"); let timer = 0;
     const idOf = e => { const b = e.target.closest("[data-act=open-room]"); return b && b.dataset.id; };
