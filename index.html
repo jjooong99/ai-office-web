@@ -20,6 +20,14 @@
       var m = document.getElementById("metaTheme"); if (m) m.setAttribute("content", dark ? "#000000" : "#f2f2f7");
     })();
   </script>
+  <script>
+    /* 모바일 보기: 넓은 화면에서는 iPhone Pro Max(440×956) 크기의 고정 창 안에 앱을 띄운다 */
+    (function () {
+      if (window !== window.top || /[?&]frame=1/.test(location.search)) return;
+      if (localStorage.getItem("ai_office_view") !== "mobile" || window.innerWidth < 600) return;
+      location.replace("phone.html");
+    })();
+  </script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <script src="config.js?v=3"></script>
   <style>
@@ -553,6 +561,7 @@
   }
 
   /* ═══════════ Theme ═══════════ */
+  const viewPref = () => localStorage.getItem("ai_office_view") === "mobile" ? "mobile" : "pc";
   const themePref = () => localStorage.getItem("ai_office_theme") || "system";
   function applyTheme(animate) {
     const pref = themePref(), dark = pref === "dark" || (pref === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
@@ -747,6 +756,8 @@
       <div class="group-title"><span>화면</span></div>
       <div class="group"><div class="cell"><span class="cell-main"><div class="cell-title">테마</div><div class="cell-sub">시스템 설정을 따르거나 직접 고를 수 있어요</div></span>
         <div class="seg" role="group" aria-label="테마">${[["system","시스템"],["light","라이트"],["dark","다크"]].map(([v,l])=>`<button data-act="theme" data-theme-pref="${v}" aria-pressed="${themePref()===v}">${l}</button>`).join("")}</div></div></div>
+      <div class="group"><div class="cell"><span class="cell-main"><div class="cell-title">화면 크기</div><div class="cell-sub">PC: 창 너비에 맞춰 조절 · 모바일: 아이폰 Pro Max 크기(440×956)로 고정</div></span>
+        <div class="seg" role="group" aria-label="화면 크기">${[["pc","PC"],["mobile","모바일"]].map(([v,l])=>`<button data-act="view" data-view="${v}" aria-pressed="${viewPref()===v}">${l}</button>`).join("")}</div></div></div>
       <div class="group-title"><span>계정</span></div>
       <div class="group">
         <div class="cell"><span class="cell-main"><div class="cell-title">${esc(S.email)}</div><div class="cell-sub">Google 계정</div></span></div>
@@ -1287,6 +1298,7 @@
     else if (act === "room-info") roomInfoSheet();
     else if (act === "invite") inviteSheet();
     else if (act === "edit-agent") editAgentSheet(el.dataset.id);
+    else if (act === "view") { const v = el.dataset.view; if (v !== viewPref()) { localStorage.setItem("ai_office_view", v); try { window.top.location.reload(); } catch (_) { location.reload(); } } }
     else if (act === "theme") { localStorage.setItem("ai_office_theme", el.dataset.themePref); applyTheme(true); $$("[data-theme-pref]").forEach(b => b.setAttribute("aria-pressed", b === el)); }
     else if (act === "logout") logout("로그아웃했습니다.");
     else if (act === "send") send();
