@@ -306,6 +306,23 @@
     :root[data-theme="light"] .seg button[aria-pressed="true"] { background: #fff; }
     :root[data-theme="dark"] .seg button[aria-pressed="true"] { background: #636366; }
     .mode-hint { font-size: 12px; color: var(--label-2); padding: 0 4px; }
+    .attach-btn { width: 34px; height: 34px; flex: none; border-radius: 50%; display: grid; place-items: center; color: var(--label-2); font-size: 22px; margin-bottom: 1px; }
+    .attach-btn:hover { color: var(--blue); }
+    .att-tray { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 0; }
+    .att-chip { position: relative; flex: none; display: flex; align-items: center; gap: 8px; max-width: 220px; padding: 6px 28px 6px 6px; border-radius: 12px; background: var(--bg); border: .5px solid var(--sep); font-size: 12.5px; }
+    :root[data-theme="dark"] .att-chip { background: #1c1c1e; }
+    .att-chip .th { width: 38px; height: 38px; border-radius: 8px; flex: none; object-fit: cover; background: var(--fill, rgba(120,120,128,.16)); display: grid; place-items: center; font-size: 10.5px; font-weight: 700; color: var(--label-2); overflow: hidden; }
+    .att-chip .nm { min-width: 0; } .att-chip .nm b { display: block; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 130px; }
+    .att-chip .nm small { color: var(--label-3); }
+    .att-chip.up { opacity: .6; } .att-chip.err { border-color: var(--red); }
+    .att-chip .x { position: absolute; top: 4px; right: 4px; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; color: var(--label-2); }
+    .att-img { display: block; border-radius: 14px; overflow: hidden; max-width: 240px; background: var(--fill, rgba(120,120,128,.16)); }
+    .att-img img { display: block; max-width: 240px; max-height: 280px; min-width: 80px; min-height: 60px; object-fit: cover; }
+    .att-file { display: flex; align-items: center; gap: 10px; text-align: left; padding: 9px 12px; border-radius: 14px; background: var(--bubble-in, #fff); color: var(--label); max-width: 260px; }
+    .att-file .ico { width: 36px; height: 36px; border-radius: 9px; background: var(--blue); color: #fff; display: grid; place-items: center; font-size: 10.5px; font-weight: 700; flex: none; }
+    .att-file b { display: block; font-size: 14px; font-weight: 500; word-break: break-all; } .att-file small { color: var(--label-2); font-size: 12px; }
+    .line.out .col { align-items: flex-end; } .att-list { display: flex; flex-direction: column; gap: 4px; align-items: flex-end; }
+    .chat-pane.dragging::after { content: "여기에 놓으면 첨부돼요"; position: absolute; inset: 8px; border: 2px dashed var(--blue); border-radius: 18px; background: color-mix(in srgb, var(--blue) 10%, transparent); display: grid; place-items: center; font-size: 17px; font-weight: 600; color: var(--blue); z-index: 60; pointer-events: none; }
     .input-wrap { display: flex; align-items: flex-end; gap: 8px; }
     .field { flex: 1; min-width: 0; display: flex; align-items: flex-end; background: var(--bg); border: .5px solid var(--sep); border-radius: 20px; padding: 3px 4px 3px 14px; }
     :root[data-theme="dark"] .field { background: #1c1c1e; }
@@ -412,6 +429,7 @@
       <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 01-8.5 8.5 8.6 8.6 0 01-3.7-.8L3 21l1.8-5.2A8.4 8.4 0 1121 11.5z"/></symbol>
       <symbol id="i-pulse" viewBox="0 0 24 24"><path d="M3 12h4l2.5-7 4.5 14 2.5-7H21"/></symbol>
       <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></symbol>
+      <symbol id="i-clip" viewBox="0 0 24 24"><path d="M21 11.5l-8.6 8.6a5.5 5.5 0 01-7.8-7.8l8.6-8.6a3.7 3.7 0 015.2 5.2l-8.6 8.6a1.8 1.8 0 01-2.6-2.6l7.9-7.9"/></symbol>
       <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></symbol>
       <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M19 12l-7 7-7-7"/></symbol>
       <symbol id="i-people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.4"/><path d="M2.5 20c.4-3.6 3-5.6 6.5-5.6s6.1 2 6.5 5.6"/><path d="M16 4.8a3.3 3.3 0 010 6.4"/><path d="M18 14.7c2 .6 3.3 2.3 3.5 5.3"/></symbol>
@@ -484,7 +502,10 @@
                 </div>
               </div>
               <div class="mode-hint" id="modeHint" hidden></div>
+              <div class="att-tray" id="attTray" hidden></div>
               <div class="input-wrap" style="position:relative"><div class="mention-pop" id="mentionPop" hidden></div>
+                <button class="attach-btn press" id="attachBtn" data-act="attach" aria-label="파일 첨부"><svg class="i"><use href="#i-clip"/></svg></button>
+                <input type="file" id="fileInput" multiple hidden />
                 <div class="field">
                   <textarea id="input" rows="1" placeholder="메시지 입력" enterkeyhint="send" aria-label="메시지"></textarea>
                   <button class="send" id="sendBtn" data-act="send" aria-label="보내기"><svg class="i" style="stroke-width:2.6"><use href="#i-up"/></svg></button>
@@ -694,6 +715,7 @@
 
   function closeRoomState() { S.roomId = null; stopFeedPoll(); renderList(); }
   function openRoom(id) {
+    if (S.roomId !== id) { S.pend = []; renderTray(); }
     S.roomId = id; S.meet = false; S.turns = S.turns || 4;
     renderChatShell(); renderList();
     $("#chatView").hidden = false; $("#chatEmpty").style.display = "none";
@@ -1264,7 +1286,7 @@
         if (!seenThread.has(key)) {
           seenThread.add(key);
           const text = it.topic || it.message.replace(/^\[자동 회의 \d+\/[\d무제한]+\]\s*/, "");
-          ev.push({ t: it.created_at, type: "user", text });
+          ev.push({ t: it.created_at, type: "user", text, atts: it.attachments || [] });
           if (meeting) ev.push({ t: it.created_at + .0005, type: "sys", text: `🤝 자동 회의 시작 · ${label} · ${(it.participants || []).map(p => profile(p).name).join(" → ")}` });
         }
       } else if (meeting) {
@@ -1285,12 +1307,61 @@
     return { ev, typing, meetingLive };
   }
 
+  /* ═══════════ Attachments ═══════════ */
+  S.pend = []; S.blobs = {};
+  const fmtSize = n => n < 1024 ? n + "B" : n < 1048576 ? Math.round(n / 1024) + "KB" : (n / 1048576).toFixed(1) + "MB";
+  const extOf = n => (n.includes(".") ? n.split(".").pop() : "FILE").slice(0, 4).toUpperCase();
+  const isImg = m => /^image\/(png|jpe?g|gif|webp|bmp|heic|heif|avif)$/i.test(m || "");
+  function attsHTML(list) {
+    if (!list || !list.length) return "";
+    return `<div class="att-list">${list.map(a => isImg(a.mime)
+      ? `<button class="att-img press" data-act="att-open" data-id="${esc(a.id)}" data-name="${esc(a.name)}"><img data-att="${esc(a.id)}" alt="${esc(a.name)}"${S.blobs[a.id] ? ` src="${S.blobs[a.id]}"` : ""}></button>`
+      : `<button class="att-file press" data-act="att-dl" data-id="${esc(a.id)}" data-name="${esc(a.name)}"><span class="ico">${esc(extOf(a.name))}</span><span><b>${esc(a.name)}</b><small>${fmtSize(a.size)} · 눌러서 받기</small></span></button>`).join("")}</div>`;
+  }
+  async function fetchBlob(id) {
+    const res = await fetch(`${CFG.RELAY_BASE_URL}/api/attachments/${encodeURIComponent(id)}`, { headers: { Authorization: `Bearer ${S.token}` } });
+    if (!res.ok) throw new Error(res.status === 404 ? "파일이 없거나 보관 기간(7일)이 지났어요" : "파일을 받지 못했어요");
+    return res.blob();
+  }
+  async function hydrateImages() {
+    for (const img of $$("img[data-att]")) {
+      const id = img.dataset.att; if (img.getAttribute("src")) continue;
+      try { if (!S.blobs[id]) S.blobs[id] = URL.createObjectURL(await fetchBlob(id)); img.src = S.blobs[id]; }
+      catch (e) { img.replaceWith(Object.assign(document.createElement("span"), { textContent: "🖼 만료된 이미지", style: "padding:10px;font-size:12px;color:var(--label-2)" })); }
+    }
+  }
+  function renderTray() {
+    const tray = $("#attTray"); tray.hidden = !S.pend.length;
+    tray.innerHTML = S.pend.map(p => `<div class="att-chip ${p.state}" data-tid="${p.tid}">
+      ${isImg(p.mime) && p.url ? `<img class="th" src="${p.url}" alt="">` : `<span class="th">${esc(extOf(p.name))}</span>`}
+      <span class="nm"><b>${esc(p.name)}</b><small>${p.state === "up" ? "올리는 중…" : p.state === "err" ? esc(p.err || "실패") : fmtSize(p.size)}</small></span>
+      <button class="x press" data-act="att-rm" data-tid="${p.tid}" aria-label="빼기">✕</button></div>`).join("");
+    syncSend();
+  }
+  async function addFiles(files) {
+    if (!S.roomId) return;
+    for (const f of [...files]) {
+      if (S.pend.length >= 5) { toast("한 번에 5개까지 첨부할 수 있어요"); break; }
+      if (f.size > 10 * 1024 * 1024) { toast(`${f.name}: 10MB를 넘어서 올릴 수 없어요`); continue; }
+      const p = { tid: Math.random().toString(36).slice(2), name: f.name || "image.png", size: f.size, mime: f.type || "", state: "up", url: isImg(f.type) ? URL.createObjectURL(f) : "" };
+      S.pend.push(p); renderTray();
+      try {
+        const res = await fetch(`${CFG.RELAY_BASE_URL}/api/attachments?name=${encodeURIComponent(p.name)}`, { method: "POST", headers: { Authorization: `Bearer ${S.token}`, "Content-Type": f.type || "application/octet-stream" }, body: f });
+        if (res.status === 401) { logout("세션이 만료되었습니다. 다시 로그인해 주세요."); return; }
+        const d = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(d.detail || "올리지 못했어요");
+        p.id = d.attachment.id; p.mime = d.attachment.mime; p.state = "ok"; if (p.url) S.blobs[p.id] = p.url;
+      } catch (e) { p.state = "err"; p.err = e.message || "실패"; toast(`${p.name}: ${p.err}`); }
+      renderTray();
+    }
+  }
+
   let lastSig = "";
   function renderMessages(force) {
     const items = S.feed[S.roomId] || [], sc = $("#msgScroll"), box = $("#msgs");
     const { ev, typing, meetingLive } = buildEvents(items);
     renderMeetingBar(items, meetingLive);
-    const sig = JSON.stringify(ev.map(e => [e.t, e.type, e.text && e.text.length])) + [...typing.keys()].join();
+    const sig = JSON.stringify(ev.map(e => [e.t, e.type, e.text && e.text.length, e.atts && e.atts.length])) + [...typing.keys()].join();
     if (!force && sig === lastSig) return; lastSig = sig;
     const nearBottom = sc.scrollHeight - sc.scrollTop - sc.clientHeight < 90;
     const prevIds = new Set($$("[data-eid]", box).map(n => n.dataset.eid));
@@ -1303,7 +1374,7 @@
       const first = !same(prev, e), last = !same(e, nxt);
       const gap = first ? " gap first" : "";
       const time = last ? `<span class="time">${esc(tf.format(new Date(e.t * 1000)))}</span>` : "";
-      if (e.type === "user") html.push(`<div class="line out${gap}${last ? " last" : ""}${fresh}" data-eid="${eid}">${time}<div class="col"><div class="bubble">${rich(e.text)}</div></div></div>`);
+      if (e.type === "user") html.push(`<div class="line out${gap}${last ? " last" : ""}${fresh}" data-eid="${eid}">${time}<div class="col">${attsHTML(e.atts)}${e.atts && e.atts.length && e.text === "(첨부 파일)" ? "" : `<div class="bubble">${rich(e.text)}</div>`}</div></div>`);
       else { const p = profile(e.from), group = (roomById(S.roomId) || {}).agent_ids && roomById(S.roomId).agent_ids.length > 1 || (items.some(i => (i.max_turns || 1) >= 2));
         html.push(`<div class="line in${gap}${last ? " last" : ""}${fresh}" data-eid="${eid}"><span class="av-slot">${first ? avatar(p, 38) : ""}</span><div class="col">
           ${first && group ? `<div class="who" style="--c:${esc(p.color)}"><b>${esc(p.name)}</b>${(roomById(S.roomId) || {}).leader_id === e.from ? `<span class="chip">팀장</span>` : ""}${e.turn ? `<span class="chip">${e.turn}번째</span>` : ""}</div>` : ""}<div class="bubble">${rich(e.text)}</div></div>${time}</div>`); }
@@ -1347,14 +1418,16 @@
   async function loadAgents() { try { S.agents = ((await api("/api/agents", { quiet: true })).agents || []).map(withDisplay); if (S.tab !== "chat") renderList(); if (S.roomId) { renderChatShell(); } } catch (_) {} }
 
   async function send() {
-    const input = $("#input"), text = input.value.trim(); if (!text || !S.roomId) return;
-    const body = { message: text, room_id: S.roomId, meeting_turns: S.meet ? S.turns : 1 };
+    const input = $("#input"), text = input.value.trim(), atts = S.pend.filter(p => p.state === "ok"); if ((!text && !atts.length) || !S.roomId) return;
+    if (S.pend.some(p => p.state === "up")) { toast("파일을 올리는 중이에요. 잠시만요"); return; }
+    const body = { message: text, room_id: S.roomId, meeting_turns: S.meet ? S.turns : 1, attachments: atts.map(p => p.id) };
+    const keep = S.pend; S.pend = []; renderTray();
     input.value = ""; autosize(); syncSend();
     try {
       const r = await api("/api/muse-chat/send", { method: "POST", body });
       (S.feed[S.roomId] = S.feed[S.roomId] || []).push(...r.items.map(i => ({ ...i, room_id: S.roomId })));
       $("#msgScroll").dataset.stick = "1"; renderMessages(true); loadRooms();
-    } catch (err) { input.value = text; autosize(); syncSend(); toast(err.status === 422 ? (err.message || "보낼 수 없어요") : "전송에 실패했어요"); }
+    } catch (err) { input.value = text; S.pend = keep; renderTray(); autosize(); syncSend(); toast(err.status === 422 ? (err.message || "보낼 수 없어요") : "전송에 실패했어요"); }
   }
   function mentionState() {
     const t = $("#input"), pos = t.selectionStart, m = /(^|\s)@([^\s@]*)$/.exec(t.value.slice(0, pos));
@@ -1376,14 +1449,19 @@
     t.value = t.value.slice(0, st.start) + "@" + name + " " + t.value.slice(st.pos);
     const c = st.start + name.length + 2; t.setSelectionRange(c, c); t.focus(); autosize(); syncSend(); S.mi = 0; renderMention();
   }
+  new MutationObserver(() => hydrateImages()).observe($("#msgs"), { childList: true, subtree: true });
   function autosize() { const t = $("#input"); t.style.height = "auto"; t.style.height = Math.min(t.scrollHeight, 132) + "px"; }
-  function syncSend() { $("#sendBtn").classList.toggle("on", !!$("#input").value.trim()); }
+  function syncSend() { const ready = S.pend.some(p => p.state === "ok"), busy = S.pend.some(p => p.state === "up"); $("#sendBtn").classList.toggle("on", (!!$("#input").value.trim() || ready) && !busy); }
 
   /* ═══════════ Events ═══════════ */
   document.addEventListener("click", async e => {
     const el = e.target.closest("[data-act]"); if (!el) return;
     const act = el.dataset.act;
     if (act === "tab") { S.tab = el.dataset.tab; S.search = ""; $("#searchInput").value = ""; $("#listScroll").scrollTop = 0; renderList(); if (S.tab !== "chat") loadAgents(); if (S.tab === "monitor") loadMonitor(); }
+    else if (act === "attach") $("#fileInput").click();
+    else if (act === "att-rm") { S.pend = S.pend.filter(p => p.tid !== el.dataset.tid); renderTray(); }
+    else if (act === "att-open") { try { if (!S.blobs[el.dataset.id]) S.blobs[el.dataset.id] = URL.createObjectURL(await fetchBlob(el.dataset.id)); window.open(S.blobs[el.dataset.id], "_blank"); } catch (err) { toast(err.message); } }
+    else if (act === "att-dl") { try { const u = URL.createObjectURL(await fetchBlob(el.dataset.id)); const a = document.createElement("a"); a.href = u; a.download = el.dataset.name || "file"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 10000); } catch (err) { toast(err.message); } }
     else if (act === "mon-win") { S.monHours = +el.dataset.h; S.mon = null; renderList(); }
     else if (act === "mon-retry") { try { await api("/api/muse-chat/" + encodeURIComponent(el.dataset.id) + "/retry", { method: "POST" }); toast("다시 시도를 요청했어요"); loadMonitor(); } catch (err) { toast(err.message || "다시 시도하지 못했어요"); } }
     else if (act === "ping") pingServer();
@@ -1417,6 +1495,16 @@
   $("#input").addEventListener("input", () => { S.mi = 0; autosize(); syncSend(); renderMention(); });
   $("#input").addEventListener("keyup", e => { if (e.key === "ArrowLeft" || e.key === "ArrowRight" || e.key === "Backspace") renderMention(); });
   const touchOnly = () => matchMedia("(pointer: coarse)").matches && !matchMedia("(any-pointer: fine)").matches;
+  $("#fileInput").addEventListener("change", e => { addFiles(e.target.files); e.target.value = ""; });
+  $("#input").addEventListener("paste", e => { const fs_ = [...(e.clipboardData && e.clipboardData.files || [])]; if (fs_.length) { e.preventDefault(); addFiles(fs_); } });
+  (function drop() {
+    const pane = $(".chat-pane"); let depth = 0;
+    const has = e => e.dataTransfer && [...e.dataTransfer.types].includes("Files");
+    pane.addEventListener("dragenter", e => { if (has(e)) { depth++; pane.classList.add("dragging"); } });
+    pane.addEventListener("dragover", e => { if (has(e)) e.preventDefault(); });
+    pane.addEventListener("dragleave", e => { if (has(e) && --depth <= 0) { depth = 0; pane.classList.remove("dragging"); } });
+    pane.addEventListener("drop", e => { if (!has(e)) return; e.preventDefault(); depth = 0; pane.classList.remove("dragging"); addFiles(e.dataTransfer.files); });
+  })();
   $("#input").addEventListener("keydown", e => {
     const composing = e.isComposing || e.keyCode === 229;
     const pop = $("#mentionPop");
