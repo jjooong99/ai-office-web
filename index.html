@@ -714,7 +714,7 @@
       </div>
       <div class="group-title"><span>서버</span></div>
       <div class="group">
-        <div class="cell"><span class="cell-main"><div class="cell-title">릴레이 서버</div><div class="cell-sub" id="srvSub">${esc((CFG.RELAY_BASE_URL || "").replace(/^https?:\/\//, ""))}</div></span><span class="pill-status" id="srvPill">확인 중…</span></div>
+        <div class="cell"><span class="cell-main"><div class="cell-title">릴레이 서버</div><div class="cell-sub" id="srvSub">${esc((CFG.RELAY_BASE_URL || "").replace(/^https?:\/\//, ""))}</div></span><button class="pill-status" id="srvPill" data-act="ping">확인 중…</button></div>
         <div class="cell"><span class="cell-main"><div class="cell-title">대화·프로필 저장</div><div class="cell-sub" id="bkSub">확인 중…</div></span><span class="pill-status" id="bkPill">…</span></div>
       </div>
       <div class="footnote">무료 서버는 한동안 쓰지 않으면 잠들어요. 첫 요청이 느려도 정상입니다.</div><div style="height:24px"></div>`;
@@ -801,19 +801,29 @@
     });
     checkAgent(a.id).then(() => { if (sh.el.isConnected) { sh.body.innerHTML = body(); } if (S.tab === "agents") renderList(); });
   }
-  async function pingServer() {
-    const t0 = performance.now();
+  let pingSeq = 0;
+  async function pingServer(attempt = 0) {
+    const seq = ++pingSeq, t0 = performance.now();
+    const pill = $("#srvPill"), bp = $("#bkPill");
+    if (pill && attempt === 0) { pill.textContent = "확인 중…"; pill.classList.remove("on"); }
     try {
-      const h = await (await fetch(`${CFG.RELAY_BASE_URL}/health`)).json();
-      const pill = $("#srvPill"); if (pill) { pill.textContent = `연결됨 · ${Math.round(performance.now() - t0)}ms`; pill.classList.add("on"); }
-      const sub = $("#bkSub"), bp = $("#bkPill");
-      if (sub && bp) {
+      const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 20000);
+      const h = await (await fetch(`${CFG.RELAY_BASE_URL}/health`, { signal: ctl.signal, cache: "no-store" }).finally(() => clearTimeout(to))).json();
+      if (seq !== pingSeq) return;
+      const p2 = $("#srvPill"); if (p2) { p2.textContent = `연결됨 · ${Math.round(performance.now() - t0)}ms`; p2.classList.add("on"); }
+      const sub = $("#bkSub"), b2 = $("#bkPill");
+      if (sub && b2) {
         if (h.persistence === "gist") {
-          bp.textContent = h.backup_error ? "백업 오류" : "백업 켜짐"; bp.classList.toggle("on", !h.backup_error);
+          b2.textContent = h.backup_error ? "백업 오류" : "백업 켜짐"; b2.classList.toggle("on", !h.backup_error);
           sub.textContent = h.backup_error ? `백업에 문제가 있어요 (${h.backup_error})` : h.last_backup ? `서버가 다시 시작돼도 복원돼요 · 마지막 백업 ${ago(h.last_backup)}` : "서버가 다시 시작돼도 복원돼요";
-        } else { bp.textContent = "백업 꺼짐"; sub.textContent = "서버가 다시 시작되면 대화와 프로필 사진이 초기화돼요"; }
+        } else { b2.textContent = "백업 꺼짐"; sub.textContent = "서버가 다시 시작되면 대화와 프로필 사진이 초기화돼요"; }
       }
-    } catch (_) { const pill = $("#srvPill"); if (pill) pill.textContent = "연결 안 됨"; const bp = $("#bkPill"); if (bp) bp.textContent = "—"; }
+    } catch (_) {
+      if (seq !== pingSeq) return;
+      if (attempt < 3) { const p3 = $("#srvPill"); if (p3) p3.textContent = "서버 깨우는 중…"; setTimeout(() => S.tab === "settings" && pingServer(attempt + 1), 4000 * (attempt + 1)); return; }
+      const p4 = $("#srvPill"); if (p4) p4.textContent = "연결 안 됨 · 눌러서 재시도"; const b3 = $("#bkPill"); if (b3) b3.textContent = "—";
+      const sub = $("#bkSub"); if (sub) sub.textContent = "서버에 연결하지 못했어요";
+    }
   }
 
   /* ═══════════ Agent editor / invite ═══════════ */
@@ -1191,6 +1201,7 @@
     const el = e.target.closest("[data-act]"); if (!el) return;
     const act = el.dataset.act;
     if (act === "tab") { S.tab = el.dataset.tab; S.search = ""; $("#searchInput").value = ""; $("#listScroll").scrollTop = 0; renderList(); if (S.tab !== "chat") loadAgents(); }
+    else if (act === "ping") pingServer();
     else if (act === "agent-detail") agentSheet(el.dataset.id);
     else if (act === "check-all") checkAll();
     else if (act === "open-room") { if (S.suppressClick) { S.suppressClick = false; return; } openRoom(el.dataset.id); }
