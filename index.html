@@ -24,7 +24,7 @@
     /* 모바일 보기: 넓은 화면에서는 iPhone Pro Max(440×956) 크기의 고정 창 안에 앱을 띄운다 */
     (function () {
       if (window !== window.top || /[?&]frame=1/.test(location.search)) return;
-      if (localStorage.getItem("ai_office_view") !== "mobile" || window.innerWidth < 600) return;
+      if (localStorage.getItem("ai_office_view") !== "mobile" || matchMedia("(hover:none) and (pointer:coarse)").matches) return;
       location.replace("phone.html");
     })();
   </script>
@@ -167,7 +167,7 @@
     .empty b { display: block; font-size: 18px; color: var(--label); margin-bottom: 6px; letter-spacing: -.01em; }
 
     /* ───────── Tab bar ───────── */
-    .tabbar { display: grid; grid-template-columns: 1fr 1fr 1fr; border-top: .5px solid var(--sep); }
+    .tabbar { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; border-top: .5px solid var(--sep); }
     .tab { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 7px 0 6px; font-size: 10.5px; font-weight: 500; letter-spacing: .01em; color: var(--label-3); }
     .tab svg { font-size: 25px; }
     .tab[aria-selected="true"] { color: var(--blue); }
@@ -193,6 +193,45 @@
     .pill-status.bad { background: color-mix(in srgb, var(--red) 16%, transparent); color: var(--red); }
     :root[data-theme="dark"] .pill-status.warn { color: #ffb340; }
     .mention-pop { max-height: 240px; overflow-y: auto; }
+    @media (min-width: 820px) {
+      .shell[data-tab="monitor"] .list-pane { width: auto; right: 0; border-right: 0; }
+      .shell[data-tab="monitor"] .chat-pane { display: none; }
+      .shell[data-tab="monitor"] #listBody { max-width: 960px; margin: 0 auto; }
+      .shell[data-tab="monitor"] .mon-cards { grid-template-columns: repeat(4, 1fr); }
+      .shell[data-tab="monitor"] .group-title, .shell[data-tab="monitor"] .ag-sum { margin-left: 32px; }
+    }
+    .mon-win { margin: 0 16px 10px; }
+    .mon-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 16px 14px; }
+    .mon-card { background: var(--bg-elevated); border-radius: 14px; padding: 12px 14px; }
+    :root[data-theme="light"] .mon-card { background: #fff; }
+    .mon-card .k { font-size: 12px; color: var(--label-2); }
+    .mon-card .v { font-size: 26px; font-weight: 700; letter-spacing: -.02em; margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .mon-card .v small { font-size: 13px; font-weight: 500; color: var(--label-2); margin-left: 2px; }
+    .mon-card .v.bad { color: var(--red); }
+    .mon-tl { margin: 0 16px 14px; background: var(--bg-elevated); border-radius: 14px; padding: 10px 12px 8px; }
+    :root[data-theme="light"] .mon-tl { background: #fff; }
+    .tl-row { display: flex; align-items: center; gap: 8px; height: 30px; }
+    .tl-name { width: 56px; flex: none; font-size: 12px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tl-lane { position: relative; flex: 1; height: 20px; border-radius: 6px; background: repeating-linear-gradient(90deg, transparent 0 24.9%, var(--sep) 24.9% 25%); }
+    .tl-bar { position: absolute; top: 2px; bottom: 2px; min-width: 6px; border-radius: 5px; background: var(--c); }
+    .tl-bar.failed { background: var(--red); }
+    .tl-bar.pending { background: repeating-linear-gradient(135deg, var(--c) 0 5px, transparent 5px 9px); outline: 1px solid var(--c); animation: tlp 1.4s ease-in-out infinite; }
+    @keyframes tlp { 50% { opacity: .45; } }
+    .tl-axis { display: flex; justify-content: space-between; margin: 2px 0 0 64px; font-size: 10.5px; color: var(--label-3); }
+    .tl-empty { padding: 18px 0; text-align: center; font-size: 13px; color: var(--label-2); }
+    .flow { padding: 10px 14px; display: block; width: 100%; text-align: left; }
+    .flow + .flow { border-top: .5px solid var(--sep); }
+    .flow-t { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .flow-c { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; margin-top: 6px; font-size: 12px; color: var(--label-2); }
+    .flow-n { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px 2px 4px; border-radius: 999px; background: var(--fill, rgba(120,120,128,.14)); color: var(--label); }
+    .flow-n i { width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+    .flow-n i.failed { background: var(--red); } .flow-n i.pending { background: var(--orange, #ff9f0a); }
+    .flow-time { margin-left: auto; color: var(--label-3); }
+    .mon-fail { display: flex; align-items: center; gap: 10px; padding: 10px 14px; }
+    .mon-fail + .mon-fail { border-top: .5px solid var(--sep); }
+    .mon-fail .cell-main { min-width: 0; }
+    .mon-fail .err { font-size: 12px; color: var(--red); white-space: normal; }
+    .mon-retry { font-size: 13px; font-weight: 600; color: var(--blue); padding: 6px 10px; }
     .ag-sum { margin: 0 32px 4px; font-size: 13px; color: var(--label-2); }
     .detail-lines { padding: 12px 14px; font-size: 14px; color: var(--label-2); line-height: 1.5; }
 
@@ -371,6 +410,7 @@
       <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
       <symbol id="i-compose" viewBox="0 0 24 24"><path d="M12 20h8"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></symbol>
       <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 01-8.5 8.5 8.6 8.6 0 01-3.7-.8L3 21l1.8-5.2A8.4 8.4 0 1121 11.5z"/></symbol>
+      <symbol id="i-pulse" viewBox="0 0 24 24"><path d="M3 12h4l2.5-7 4.5 14 2.5-7H21"/></symbol>
       <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></symbol>
       <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></symbol>
       <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M19 12l-7 7-7-7"/></symbol>
@@ -405,6 +445,7 @@
           <div class="tabbar" role="tablist">
             <button class="tab press" role="tab" id="tabAgents" data-act="tab" data-tab="agents" aria-selected="false"><svg class="i"><use href="#i-people"/></svg>에이전트</button>
             <button class="tab press" role="tab" id="tabChat" data-act="tab" data-tab="chat" aria-selected="true"><svg class="i"><use href="#i-chat"/></svg>채팅</button>
+            <button class="tab press" role="tab" id="tabMonitor" data-act="tab" data-tab="monitor" aria-selected="false"><svg class="i"><use href="#i-pulse"/></svg>모니터</button>
             <button class="tab press" role="tab" id="tabSettings" data-act="tab" data-tab="settings" aria-selected="false"><svg class="i"><use href="#i-gear"/></svg>설정</button>
           </div>
         </nav>
@@ -726,14 +767,16 @@
 
   /* ═══════════ Room list ═══════════ */
   function renderList() {
-    const title = { chat: "채팅", agents: "에이전트", settings: "설정" }[S.tab];
+    const shellEl = document.querySelector(".shell"); if (shellEl) shellEl.dataset.tab = S.tab;
+    const title = { chat: "채팅", agents: "에이전트", monitor: "모니터", settings: "설정" }[S.tab];
     $("#listTitle").textContent = title;
-    const cb = $("#composeBtn"); cb.hidden = S.tab === "settings";
+    const cb = $("#composeBtn"); cb.hidden = S.tab === "settings" || S.tab === "monitor";
     cb.dataset.act = S.tab === "agents" ? "invite" : "new-room"; cb.setAttribute("aria-label", S.tab === "agents" ? "에이전트 초대" : "새 대화방");
-    $("#searchBar").hidden = S.tab === "settings";
+    $("#searchBar").hidden = S.tab === "settings" || S.tab === "monitor";
     $("#searchInput").placeholder = S.tab === "agents" ? "에이전트 검색" : "검색";
-    $("#tabChat").setAttribute("aria-selected", S.tab === "chat"); $("#tabAgents").setAttribute("aria-selected", S.tab === "agents"); $("#tabSettings").setAttribute("aria-selected", S.tab === "settings");
+    $("#tabChat").setAttribute("aria-selected", S.tab === "chat"); $("#tabAgents").setAttribute("aria-selected", S.tab === "agents"); $("#tabSettings").setAttribute("aria-selected", S.tab === "settings"); $("#tabMonitor").setAttribute("aria-selected", S.tab === "monitor");
     if (S.tab === "settings") return renderSettings();
+    if (S.tab === "monitor") return renderMonitor();
     if (S.tab === "agents") return renderAgents();
     const q = S.search.trim().toLowerCase();
     const rooms = S.rooms.filter(r => !q || r.title.toLowerCase().includes(q) || (r.last && r.last.text.toLowerCase().includes(q)));
@@ -756,7 +799,7 @@
       <div class="group-title"><span>화면</span></div>
       <div class="group"><div class="cell"><span class="cell-main"><div class="cell-title">테마</div><div class="cell-sub">시스템 설정을 따르거나 직접 고를 수 있어요</div></span>
         <div class="seg" role="group" aria-label="테마">${[["system","시스템"],["light","라이트"],["dark","다크"]].map(([v,l])=>`<button data-act="theme" data-theme-pref="${v}" aria-pressed="${themePref()===v}">${l}</button>`).join("")}</div></div></div>
-      <div class="group"><div class="cell"><span class="cell-main"><div class="cell-title">화면 크기</div><div class="cell-sub">PC: 창 너비에 맞춰 조절 · 모바일: 아이폰 Pro Max 크기(440×956)로 고정</div></span>
+      <div class="group"><div class="cell"><span class="cell-main"><div class="cell-title">화면 크기</div><div class="cell-sub">PC: 창 너비 자유롭게 조절 · 모바일: 카카오톡처럼 창 너비를 440px로 고정</div></span>
         <div class="seg" role="group" aria-label="화면 크기">${[["pc","PC"],["mobile","모바일"]].map(([v,l])=>`<button data-act="view" data-view="${v}" aria-pressed="${viewPref()===v}">${l}</button>`).join("")}</div></div></div>
       <div class="group-title"><span>계정</span></div>
       <div class="group">
@@ -785,6 +828,58 @@
     if (a.has_token || a.builtin) return { cls: "", label: "연결 대기", detail: "아직 접속 기록이 없어요", online: false };
     return { cls: "", label: "키 없음", detail: "연결 키가 없어요", online: false };
   }
+  /* ═══════════ Monitor ═══════════ */
+  const MON_WINDOWS = [[1, "1시간"], [6, "6시간"], [24, "24시간"], [168, "7일"]];
+  S.monHours = 24; S.mon = null;
+  async function loadMonitor() {
+    try { S.mon = await api("/api/monitor?hours=" + S.monHours, { quiet: true }); S.monErr = ""; } catch (e) { S.monErr = e.message || "불러오지 못했어요"; }
+    if (S.tab === "monitor") renderList();
+  }
+  const fmtSec = v => v == null ? "–" : v < 60 ? v.toFixed(v < 10 ? 1 : 0) + "초" : Math.round(v / 60) + "분";
+  function renderMonitor() {
+    const m = S.mon;
+    const seg = `<div class="mon-win"><div class="seg" role="group" aria-label="기간">${MON_WINDOWS.map(([h, l]) => `<button data-act="mon-win" data-h="${h}" aria-pressed="${S.monHours === h}">${l}</button>`).join("")}</div></div>`;
+    if (!m) { $("#listBody").innerHTML = seg + `<div class="tl-empty">${esc(S.monErr || "불러오는 중…")}</div>`; if (!S.monLoading) { S.monLoading = true; loadMonitor().finally(() => S.monLoading = false); } return; }
+    const sm = m.summary, t1 = m.now, t0 = t1 - m.window_hours * 3600, span = t1 - t0;
+    const card = (k, v, extra = "") => `<div class="mon-card"><div class="k">${k}</div><div class="v ${extra}">${v}</div></div>`;
+    const cards = `<div class="mon-cards">
+      ${card("연결된 에이전트", `${sm.agents_online}<small>/ ${sm.agents_total}</small>`)}
+      ${card("성공률", sm.success_rate == null ? "–" : `${sm.success_rate}<small>%</small>`, sm.success_rate != null && sm.success_rate < 80 ? "bad" : "")}
+      ${card("평균 응답 시간", fmtSec(sm.avg_latency_sec))}
+      ${card("대기 · 실패", `${sm.pending}<small>대기</small> ${sm.failed}<small>실패</small>`, sm.failed ? "bad" : "")}</div>`;
+    // timeline lanes
+    const lanes = m.agents.filter(a => a.calls > 0).slice(0, 8);
+    const tick = h => new Date(t0 * 1000 + h * span * 250).toLocaleTimeString("ko-KR", { hour: "numeric", minute: m.window_hours <= 6 ? "2-digit" : undefined, hour12: false });
+    const tl = lanes.length ? lanes.map(a => {
+      const bars = m.spans.filter(sp => sp.agent_id === a.id && (sp.start || 0) >= t0).map(sp => {
+        const l = Math.max(0, (sp.start - t0) / span) * 100, e = sp.end || (sp.status === "pending" ? t1 : sp.start);
+        const w = Math.max(0, Math.min(100 - l, (e - sp.start) / span * 100));
+        return `<span class="tl-bar ${sp.status}" title="${esc(sp.label)}" style="left:${l.toFixed(2)}%;width:${w.toFixed(2)}%;--c:${esc(a.color)}"></span>`;
+      }).join("");
+      return `<div class="tl-row"><span class="tl-name">${esc(a.nickname || a.name)}</span><span class="tl-lane">${bars}</span></div>`;
+    }).join("") + `<div class="tl-axis">${[0, 1, 2, 3].map(i => `<span>${tick(i)}</span>`).join("")}<span>지금</span></div>` : `<div class="tl-empty">이 기간에 처리 기록이 없어요</div>`;
+    // flows
+    const groups = new Map();
+    m.spans.forEach(sp => { const k = sp.meeting_id || sp.thread_id || sp.id; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(sp); });
+    const nm = id => { const a = agentById(id) || m.agents.find(x => x.id === id); return a ? (a.nickname || a.name) : "삭제됨"; };
+    const flows = [...groups.values()].reverse().slice(0, 10).map(g => {
+      const chain = g.map((sp, i) => `${i ? "→ " : ""}<span class="flow-n"><i class="${sp.status}"></i>${esc(nm(sp.agent_id))}</span>`).join(" ");
+      return `<div class="flow"><div class="flow-t">${g[0].meeting_id ? "회의 · " : ""}${esc(g[0].label || "(내용 없음)")}</div><div class="flow-c">${chain}<span class="flow-time">${ago(g[0].start)}</span></div></div>`;
+    }).join("") || `<div class="tl-empty">아직 흐름이 없어요</div>`;
+    // agent table
+    const rows = m.agents.map(a => `<div class="cell has-av"><span class="${a.online ? "dot-online" : ""}">${avatar({ ...a, name: a.nickname || a.name }, 40)}</span>
+      <span class="cell-main"><div class="cell-title">${esc(a.nickname || a.name)}</div>
+      <div class="cell-sub">호출 ${a.calls} · 성공 ${a.done} · 실패 ${a.failed} · 평균 ${fmtSec(a.avg_latency_sec)}</div></span>
+      <span class="pill-status ${a.online ? "on" : ""}">${a.pending ? a.pending + "건 대기" : a.online ? "연결됨" : "오프라인"}</span></div>`).join("");
+    const fails = m.failures.map(f => `<div class="mon-fail"><span class="cell-main"><div class="cell-title">${esc(nm(f.agent_id))} · ${esc(f.label || "")}</div><div class="cell-sub err">${esc(f.error || "원인을 알 수 없어요")}</div></span>
+      <button class="mon-retry" data-act="mon-retry" data-id="${esc(f.id)}">다시 시도</button></div>`).join("");
+    $("#listBody").innerHTML = seg + cards +
+      `<div class="group-title"><span>처리 타임라인</span></div><div class="mon-tl">${tl}</div>
+      <div class="group-title"><span>최근 흐름</span></div><div class="group">${flows}</div>
+      <div class="group-title"><span>에이전트 현황</span></div><div class="group">${rows}</div>` +
+      (fails ? `<div class="group-title"><span>실패한 요청</span></div><div class="group">${fails}</div>` : "") + `<div class="ag-sum" style="margin-top:10px">10초마다 자동 갱신 · 외부 에이전트의 "실행 중"은 확인 주기에 따라 늦게 보일 수 있어요</div>`;
+  }
+
   function renderAgents() {
     const q = S.search.trim().toLowerCase();
     const list = S.agents.filter(a => !q || a.name.toLowerCase().includes(q) || (a.fullName || "").toLowerCase().includes(q) || (a.role || "").toLowerCase().includes(q))
@@ -1288,7 +1383,9 @@
   document.addEventListener("click", async e => {
     const el = e.target.closest("[data-act]"); if (!el) return;
     const act = el.dataset.act;
-    if (act === "tab") { S.tab = el.dataset.tab; S.search = ""; $("#searchInput").value = ""; $("#listScroll").scrollTop = 0; renderList(); if (S.tab !== "chat") loadAgents(); }
+    if (act === "tab") { S.tab = el.dataset.tab; S.search = ""; $("#searchInput").value = ""; $("#listScroll").scrollTop = 0; renderList(); if (S.tab !== "chat") loadAgents(); if (S.tab === "monitor") loadMonitor(); }
+    else if (act === "mon-win") { S.monHours = +el.dataset.h; S.mon = null; renderList(); }
+    else if (act === "mon-retry") { try { await api("/api/muse-chat/" + encodeURIComponent(el.dataset.id) + "/retry", { method: "POST" }); toast("다시 시도를 요청했어요"); loadMonitor(); } catch (err) { toast(err.message || "다시 시도하지 못했어요"); } }
     else if (act === "ping") pingServer();
     else if (act === "agent-detail") agentSheet(el.dataset.id);
     else if (act === "check-all") checkAll();
@@ -1356,6 +1453,7 @@
     renderList();
     clearInterval(roomsTimer); clearInterval(agentsTimer);
     roomsTimer = setInterval(() => document.visibilityState === "visible" && S.token && loadRooms(), 10000);
+    setInterval(() => document.visibilityState === "visible" && S.token && S.tab === "monitor" && loadMonitor(), 10000);
     agentsTimer = setInterval(() => document.visibilityState === "visible" && S.token && loadAgents(), 45000);
   }
   addEventListener("load", () => {
