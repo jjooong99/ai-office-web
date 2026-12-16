@@ -715,14 +715,24 @@
       <div class="group-title"><span>서버</span></div>
       <div class="group">
         <div class="cell"><span class="cell-main"><div class="cell-title">릴레이 서버</div><div class="cell-sub" id="srvSub">${esc((CFG.RELAY_BASE_URL || "").replace(/^https?:\/\//, ""))}</div></span><span class="pill-status" id="srvPill">확인 중…</span></div>
+        <div class="cell"><span class="cell-main"><div class="cell-title">대화·프로필 저장</div><div class="cell-sub" id="bkSub">확인 중…</div></span><span class="pill-status" id="bkPill">…</span></div>
       </div>
       <div class="footnote">무료 서버는 한동안 쓰지 않으면 잠들어요. 첫 요청이 느려도 정상입니다.</div><div style="height:24px"></div>`;
     pingServer();
   }
   async function pingServer() {
     const t0 = performance.now();
-    try { await fetch(`${CFG.RELAY_BASE_URL}/health`); const pill = $("#srvPill"); if (pill) { pill.textContent = `연결됨 · ${Math.round(performance.now() - t0)}ms`; pill.classList.add("on"); } }
-    catch (_) { const pill = $("#srvPill"); if (pill) pill.textContent = "연결 안 됨"; }
+    try {
+      const h = await (await fetch(`${CFG.RELAY_BASE_URL}/health`)).json();
+      const pill = $("#srvPill"); if (pill) { pill.textContent = `연결됨 · ${Math.round(performance.now() - t0)}ms`; pill.classList.add("on"); }
+      const sub = $("#bkSub"), bp = $("#bkPill");
+      if (sub && bp) {
+        if (h.persistence === "gist") {
+          bp.textContent = h.backup_error ? "백업 오류" : "백업 켜짐"; bp.classList.toggle("on", !h.backup_error);
+          sub.textContent = h.backup_error ? `백업에 문제가 있어요 (${h.backup_error})` : h.last_backup ? `서버가 다시 시작돼도 복원돼요 · 마지막 백업 ${ago(h.last_backup)}` : "서버가 다시 시작돼도 복원돼요";
+        } else { bp.textContent = "백업 꺼짐"; sub.textContent = "서버가 다시 시작되면 대화와 프로필 사진이 초기화돼요"; }
+      }
+    } catch (_) { const pill = $("#srvPill"); if (pill) pill.textContent = "연결 안 됨"; const bp = $("#bkPill"); if (bp) bp.textContent = "—"; }
   }
 
   /* ═══════════ Agent editor / invite ═══════════ */
