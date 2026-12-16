@@ -1058,23 +1058,40 @@
     return S.agents.map(a => `<button class="cell has-av row-btn" role="checkbox" aria-checked="${sel.has(a.id)}" data-pick="${esc(a.id)}">${avatar(a, 40)}
       <span class="cell-main"><div class="cell-title">${esc(a.name)}</div><div class="cell-sub">${esc(a.role || "AI 에이전트")}</div></span><span class="check">${icon("check")}</span></button>`).join("");
   }
+  /* 팀장 선택: 2명 이상 선택했을 때만 보인다 */
+  function leaderPicker(sh, sel, L) {
+    const box = $("#leaderBox", sh.el);
+    const paint = () => {
+      const ids = [...sel];
+      if (ids.length < 2) { L.id = ""; box.innerHTML = ""; return; }
+      if (!ids.includes(L.id)) L.id = "";
+      box.innerHTML = `<div class="group-title"><span>팀장 (선택)</span></div>
+        <div class="group"><button class="cell row-btn" role="radio" aria-checked="${L.id === ""}" data-lead=""><span class="cell-main"><div class="cell-title">팀장 없음</div><div class="cell-sub">모든 에이전트가 동등해요</div></span><span class="check">${icon("check")}</span></button>
+        ${ids.map(id => { const a = profile(id); return `<button class="cell has-av row-btn" role="radio" aria-checked="${L.id === id}" data-lead="${esc(id)}">${avatar(a, 40)}<span class="cell-main"><div class="cell-title">${esc(a.name)}</div><div class="cell-sub">${esc(a.role || "AI 에이전트")}</div></span><span class="check">${icon("check")}</span></button>`; }).join("")}</div>
+        <div class="footnote">팀장이 있으면 아무도 부르지 않은 메시지를 팀장이 먼저 받아 직접 답하거나 @이름으로 다른 에이전트에게 일을 맡겨요. 자동 회의는 팀장이 열고 진행하고 정리해요.</div>`;
+    };
+    sh.el.addEventListener("click", e => { const l = e.target.closest("[data-lead]"); if (l) { L.id = l.dataset.lead; paint(); } });
+    paint();
+    return paint;
+  }
   function newRoomSheet() {
     const sel = new Set();
     const sh = openSheet({ title: "새 대화", left: `<button class="txt-btn" data-x="cancel">취소</button>`, right: `<button class="txt-btn bold" data-x="go" disabled>시작</button>`, body: `
       <div class="group-title" style="margin-top:6px"><span>에이전트 선택 (2명 이상이면 단체방)</span></div>
       <div class="group" id="pickList">${memberRows(sel)}<button class="cell accent row-btn" data-x="invite"><span class="cell-main"><div class="cell-title">＋ 새 에이전트 초대</div></span></button></div>
+      <div id="leaderBox"></div>
       <div class="group-title"><span>방 이름</span></div>
       <div class="group"><div class="field-row"><label for="nrName" style="width:0"></label><input id="nrName" type="text" maxlength="40" placeholder="선택 · 예: 블로그 포스팅, 설문조사"></div></div>
       <div class="footnote">같은 에이전트와도 주제별로 여러 방을 만들 수 있어요.</div>` });
-    const go = $("[data-x=go]", sh.el);
+    const go = $("[data-x=go]", sh.el), L = { id: "" }, paintLeader = leaderPicker(sh, sel, L);
     sh.el.addEventListener("click", async e => {
       const p = e.target.closest("[data-pick]");
-      if (p) { const id = p.dataset.pick; sel.has(id) ? sel.delete(id) : sel.add(id); p.setAttribute("aria-checked", sel.has(id)); go.disabled = !sel.size; return; }
+      if (p) { const id = p.dataset.pick; sel.has(id) ? sel.delete(id) : sel.add(id); p.setAttribute("aria-checked", sel.has(id)); go.disabled = !sel.size; paintLeader(); return; }
       const x = e.target.closest("[data-x]"); if (!x) return;
       if (x.dataset.x === "cancel") sh.close();
       if (x.dataset.x === "invite") { sh.close(); setTimeout(inviteSheet, 250); }
       if (x.dataset.x === "go") { go.disabled = true;
-        try { const r = await api("/api/rooms", { method: "POST", body: { agent_ids: [...sel], name: $("#nrName", sh.el).value.trim() } });
+        try { const r = await api("/api/rooms", { method: "POST", body: { agent_ids: [...sel], name: $("#nrName", sh.el).value.trim(), leader_id: L.id } });
           sh.close(); await loadRooms(); S.tab = "chat"; renderList(); openRoom(r.room.id); } catch (err) { go.disabled = false; toast(err.message || "만들지 못했어요"); } }
     });
   }
@@ -1086,15 +1103,17 @@
       <div class="group" style="margin-top:10px"><div class="field-row"><label for="riName">이름</label><input id="riName" type="text" maxlength="40" placeholder="${esc(room.title)}" value="${esc(room.name)}"></div></div>
       <div class="group-title"><span>참여 에이전트</span></div>
       <div class="group">${memberRows(sel)}</div>
+      <div id="leaderBox"></div>
       <div class="group" style="margin-top:22px">
         <button class="cell row-btn" data-x="clear"><span class="cell-main"><div class="cell-title" style="color:var(--red)">대화 비우기</div></span></button>
         <button class="cell danger row-btn" data-x="delete"><span class="cell-main"><div class="cell-title">대화방 삭제</div></span></button></div>` });
+    const L = { id: room.leader_id || "" }, paintLeader = leaderPicker(sh, sel, L);
     sh.el.addEventListener("click", async e => {
       const p = e.target.closest("[data-pick]");
-      if (p) { const id = p.dataset.pick; if (sel.has(id) && sel.size === 1) return toast("최소 1명은 있어야 해요"); sel.has(id) ? sel.delete(id) : sel.add(id); p.setAttribute("aria-checked", sel.has(id)); return; }
+      if (p) { const id = p.dataset.pick; if (sel.has(id) && sel.size === 1) return toast("최소 1명은 있어야 해요"); sel.has(id) ? sel.delete(id) : sel.add(id); p.setAttribute("aria-checked", sel.has(id)); paintLeader(); return; }
       const x = e.target.closest("[data-x]"); if (!x) return; const k = x.dataset.x;
       if (k === "cancel") sh.close();
-      if (k === "save") { try { await api(`/api/rooms/${room.id}`, { method: "PATCH", body: { name: $("#riName", sh.el).value.trim(), agent_ids: [...sel] } }); sh.close(); await loadRooms(); if (S.roomId) renderChatShell(); renderList(); toast("저장했어요"); } catch (_) { toast("저장하지 못했어요"); } }
+      if (k === "save") { try { await api(`/api/rooms/${room.id}`, { method: "PATCH", body: { name: $("#riName", sh.el).value.trim(), agent_ids: [...sel], leader_id: sel.size >= 2 ? L.id : "" } }); sh.close(); await loadRooms(); if (S.roomId) renderChatShell(); renderList(); toast("저장했어요"); } catch (_) { toast("저장하지 못했어요"); } }
       if (k === "clear") { if (!await confirmSheet({ title: "대화를 비울까요?", message: "이 방의 메시지가 모두 삭제돼요. 되돌릴 수 없어요.", confirm: "비우기", destructive: true })) return;
         try { await api(`/api/rooms/${room.id}/messages`, { method: "DELETE" }); sh.close(); S.feed[room.id] = []; if (S.roomId === room.id) renderMessages(true); await loadRooms(); } catch (_) { toast("실패했어요"); } }
       if (k === "delete") { if (!await confirmSheet({ title: "대화방을 삭제할까요?", message: "메시지와 진행 중인 회의가 모두 사라져요. 되돌릴 수 없어요.", confirm: "삭제", destructive: true })) return;
@@ -1109,7 +1128,7 @@
     $("#headTitle").textContent = room.title;
     const ags = room.agent_ids.map(profile);
     if (room.type === "dm") { const a = ags[0]; $("#headSub").innerHTML = a.online ? `<span class="on">● 활동 중</span>` : a.last_seen ? `${ago(a.last_seen)} 활동` : esc(a.role || "AI 에이전트"); }
-    else $("#headSub").textContent = `${ags.length}명 · ${ags.map(a => a.name).join(", ")}`;
+    else { const ld = room.leader_id && ags.find(a => a.id === room.leader_id); $("#headSub").textContent = ld ? `${ags.length}명 · 팀장 ${ld.name} · ${ags.filter(a => a !== ld).map(a => a.name).join(", ")}` : `${ags.length}명 · ${ags.map(a => a.name).join(", ")}`; }
     const group = room.agent_ids.length >= 2;
     $("#modes").hidden = !group;
     if (!group) S.meet = false;
@@ -1121,7 +1140,10 @@
     $$("[data-turns]").forEach(b => b.setAttribute("aria-pressed", Number(b.dataset.turns) === S.turns));
     const room = roomById(S.roomId), group = room && room.agent_ids.length >= 2, hint = $("#modeHint");
     hint.hidden = !(group);
-    if (group) hint.textContent = S.meet
+    const ldr = group && room.leader_id ? profile(room.leader_id) : null;
+    if (ldr && !S.meet) hint.textContent = `팀장 ${ldr.name}${iga(ldr.name)} 먼저 받아서 필요하면 다른 에이전트에게 맡겨요 · @이름으로 직접 부를 수도 있어요`;
+    else if (ldr && S.meet) hint.textContent = `팀장 ${ldr.name}${iga(ldr.name)} 회의를 열고 진행·정리해요${S.turns === 0 ? " · ∞ 결론이 나거나 중단할 때까지 (최대 100턴)" : ` · ${S.turns}턴`}`;
+    else if (group) hint.textContent = S.meet
       ? (S.turns === 0 ? "∞ 결론이 나거나 중단할 때까지 이어져요 (최대 100턴) · @이름으로 다음 발언자를 지목할 수 있어요" : `${S.turns}턴 동안 에이전트들이 순서대로 · @멘션으로 이어받아요`)
       : "모든 에이전트에게 동시에 질문해요 · @이름으로 한 명만 부를 수 있어요";
     $("#input").placeholder = S.meet ? (S.turns === 0 ? "무제한 회의 주제를 입력하세요" : `${S.turns}턴 회의 주제를 입력하세요`) : (room && room.type === "dm" ? `${profile(room.agent_ids[0]).name}에게 메시지` : "메시지 입력");
@@ -1178,7 +1200,7 @@
       if (e.type === "user") html.push(`<div class="line out${gap}${last ? " last" : ""}${fresh}" data-eid="${eid}">${time}<div class="col"><div class="bubble">${rich(e.text)}</div></div></div>`);
       else { const p = profile(e.from), group = (roomById(S.roomId) || {}).agent_ids && roomById(S.roomId).agent_ids.length > 1 || (items.some(i => (i.max_turns || 1) >= 2));
         html.push(`<div class="line in${gap}${last ? " last" : ""}${fresh}" data-eid="${eid}"><span class="av-slot">${first ? avatar(p, 38) : ""}</span><div class="col">
-          ${first && group ? `<div class="who" style="--c:${esc(p.color)}"><b>${esc(p.name)}</b>${e.turn ? `<span class="chip">${e.turn}번째</span>` : ""}</div>` : ""}<div class="bubble">${rich(e.text)}</div></div>${time}</div>`); }
+          ${first && group ? `<div class="who" style="--c:${esc(p.color)}"><b>${esc(p.name)}</b>${(roomById(S.roomId) || {}).leader_id === e.from ? `<span class="chip">팀장</span>` : ""}${e.turn ? `<span class="chip">${e.turn}번째</span>` : ""}</div>` : ""}<div class="bubble">${rich(e.text)}</div></div>${time}</div>`); }
       prev = e;
     });
     typing.forEach((it, src) => { const p = profile(src);
