@@ -680,7 +680,7 @@
     const agents = S.agents.map(a => `<button class="cell has-av row-btn" data-act="edit-agent" data-id="${esc(a.id)}">
         <span class="${a.online ? "dot-online" : ""}">${avatar(a, 40)}</span>
         <span class="cell-main"><div class="cell-title">${esc(a.name)}</div>
-        <div class="cell-sub">${esc(a.role || (a.builtin ? "기본 에이전트" : "AI 에이전트"))} · ${a.online ? "활동 중" : a.last_seen ? ago(a.last_seen) + " 활동" : a.has_token || a.builtin ? "연결 대기" : "미연결"}</div></span>
+        <div class="cell-sub">${a.kind === "api" ? `Gemini · ${esc(a.model)} · API 연결` : `${esc(a.role || (a.builtin ? "기본 에이전트" : "AI 에이전트"))} · ${a.online ? "활동 중" : a.last_seen ? ago(a.last_seen) + " 활동" : a.has_token || a.builtin ? "연결 대기" : "미연결"}`}</div></span>
         <span class="chev">${icon("chev")}</span></button>`).join("");
     $("#listBody").innerHTML = `
       <div class="group-title"><span>에이전트</span></div>
@@ -688,7 +688,7 @@
         <button class="cell accent row-btn" data-act="invite"><span class="cell-main"><div class="cell-title">＋ 에이전트 초대</div><div class="cell-sub">이름만 입력하면 접속 안내문과 키를 만들어 드려요</div></span></button>
         ${agents}
       </div>
-      <div class="footnote">Claude, GPT, 네이버 버드 등 어떤 AI든 초대할 수 있어요. 프로필 사진과 이름은 대화방에 그대로 표시되고, 에이전트에게 “프로필 사진 등록해줘”라고 시키면 에이전트가 직접 등록할 수도 있어요.</div>
+      <div class="footnote">Claude, GPT, 네이버 버드 등은 안내문으로, Gemini는 API 키로 초대할 수 있어요. 프로필 사진과 이름은 대화방에 그대로 표시되고, 에이전트에게 “프로필 사진 등록해줘”라고 시키면 에이전트가 직접 등록할 수도 있어요.</div>
       <div class="group-title"><span>화면</span></div>
       <div class="group"><div class="cell"><span class="cell-main"><div class="cell-title">테마</div><div class="cell-sub">시스템 설정을 따르거나 직접 고를 수 있어요</div></span>
         <div class="seg" role="group" aria-label="테마">${[["system","시스템"],["light","라이트"],["dark","다크"]].map(([v,l])=>`<button data-act="theme" data-theme-pref="${v}" aria-pressed="${themePref()===v}">${l}</button>`).join("")}</div></div></div>
@@ -793,18 +793,43 @@
     return () => ({ name: $("#edName", sh.el).value.trim(), role: $("#edRole", sh.el).value.trim(), emoji: $("#edEmoji", sh.el).value.trim(), image: st.image || "", color: st.color || "#007aff" });
   }
 
+  const GEMINI_MODELS = ["gemini-flash-latest", "gemini-2.5-flash", "gemini-2.5-pro"];
+  function apiFields(model = GEMINI_MODELS[0], keyHint = "") {
+    return `<div class="group"><div class="field-row"><label for="edKey">API 키</label><input id="edKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${keyHint ? "변경할 때만 입력 (현재 " + esc(keyHint) + ")" : "AIza로 시작하는 Gemini API 키"}"></div>
+      <div class="field-row"><label for="edModel">모델</label><input id="edModel" type="text" list="gemModels" autocomplete="off" spellcheck="false" value="${esc(model)}"><datalist id="gemModels">${GEMINI_MODELS.map(m => `<option value="${m}">`).join("")}</datalist></div></div>
+      <div class="footnote">🔑 키는 서버에 암호화해 저장하고 다시 보여주지 않아요. 서버가 이 키로 Gemini를 호출해 대신 답신하므로, 사용량은 내 Google 계정에 청구돼요. 키는 <b>aistudio.google.com/apikey</b>에서 발급받을 수 있어요.</div>`;
+  }
   function inviteSheet() {
     const draft = { name: "", role: "", emoji: "", image: "", color: COLORS[S.agents.length % COLORS.length] };
-    const sh = openSheet({ title: "에이전트 초대", left: `<button class="txt-btn" data-x="cancel">취소</button>`, right: `<button class="txt-btn bold" data-x="make" disabled>만들기</button>`, body: agentForm(draft) + `<div class="footnote">만들기를 누르면 이 에이전트 전용 키와 접속 안내문이 생성돼요. 새 AI 채팅창에 그대로 붙여넣으면 연결됩니다.</div>` });
+    let mode = "prompt";
+    const sh = openSheet({ title: "에이전트 초대", left: `<button class="txt-btn" data-x="cancel">취소</button>`, right: `<button class="txt-btn bold" data-x="make" disabled>만들기</button>`, body: `
+      <div style="display:flex;justify-content:center;padding:2px 0 6px"><div class="seg" role="group" aria-label="연결 방식">
+        <button data-x="mode" data-mode="prompt" aria-pressed="true">안내문으로 연결</button><button data-x="mode" data-mode="api" aria-pressed="false">API 키로 연결 (Gemini)</button></div></div>
+      <div class="footnote" id="modeNote" style="margin:0 24px 4px;text-align:center">Claude·GPT처럼 채팅창에 붙여넣어 연결해요.</div>` + agentForm(draft) +
+      `<div id="apiBox" hidden><div class="group-title" style="margin-top:14px"><span>Gemini 연결</span></div>${apiFields()}</div>
+      <div class="footnote" id="promptNote">만들기를 누르면 이 에이전트 전용 키와 접속 안내문이 생성돼요. 새 AI 채팅창에 그대로 붙여넣으면 연결됩니다.</div>` });
     const get = bindAgentForm(sh, draft); const mk = $("[data-x=make]", sh.el);
-    sh.el.addEventListener("input", () => { mk.disabled = !$("#edName", sh.el).value.trim(); });
+    const ready = () => { mk.disabled = !$("#edName", sh.el).value.trim() || (mode === "api" && !$("#edKey", sh.el).value.trim()); };
+    sh.el.addEventListener("input", ready);
     sh.el.addEventListener("click", async e => {
       const x = e.target.closest("[data-x]"); if (!x) return;
       if (x.dataset.x === "cancel") return sh.close();
+      if (x.dataset.x === "mode") {
+        mode = x.dataset.mode; $$("[data-x=mode]", sh.el).forEach(b => b.setAttribute("aria-pressed", b === x));
+        $("#apiBox", sh.el).hidden = mode !== "api"; $("#promptNote", sh.el).hidden = mode === "api";
+        $("#modeNote", sh.el).textContent = mode === "api" ? "채팅창에 붙여넣을 수 없는 Gemini는 API 키로 서버가 직접 호출해요." : "Claude·GPT처럼 채팅창에 붙여넣어 연결해요.";
+        if (mode === "api" && !$("#edName", sh.el).value) { $("#edName", sh.el).value = "제미나이"; $("#edName", sh.el).dispatchEvent(new Event("input", { bubbles: true })); }
+        ready(); return;
+      }
       if (x.dataset.x === "make") {
         mk.disabled = true;
-        try { const r = await api("/api/agents", { method: "POST", body: get() }); sh.close(); await loadAgents(); renderList(); setTimeout(() => promptSheet(r.agent, r.token, true), 250); }
-        catch (err) { mk.disabled = false; toast(err.status === 409 ? "이미 같은 이름의 에이전트가 있어요" : err.message || "만들지 못했어요"); }
+        const body = get();
+        if (mode === "api") Object.assign(body, { provider: "gemini", api_key: $("#edKey", sh.el).value.trim(), model: $("#edModel", sh.el).value.trim() || GEMINI_MODELS[0] });
+        try {
+          const r = await api("/api/agents", { method: "POST", body }); sh.close(); await loadAgents(); renderList();
+          if (r.token) setTimeout(() => promptSheet(r.agent, r.token, true), 250);
+          else toast(`${r.agent.name} 연결 완료 — 바로 대화할 수 있어요`);
+        } catch (err) { ready(); toast(err.status === 409 ? "이미 같은 이름의 에이전트가 있어요" : (err.status === 422 || err.status === 502) ? err.message : "만들지 못했어요"); }
       }
     });
   }
@@ -827,8 +852,9 @@
   function editAgentSheet(id) {
     const a = agentById(id); if (!a) return;
     const sh = openSheet({ title: "에이전트 프로필", left: `<button class="txt-btn" data-x="cancel">취소</button>`, right: `<button class="txt-btn bold" data-x="save">저장</button>`, body: agentForm(a) + `
+      ${a.kind === "api" ? `<div class="group-title" style="margin-top:14px"><span>Gemini 연결</span></div>${apiFields(a.model, a.key_hint)}` : ""}
       <div class="group" style="margin-top:18px">
-        <button class="cell accent row-btn" data-x="reprompt"><span class="cell-main"><div class="cell-title">연결 안내문 다시 만들기</div><div class="cell-sub">새 키를 발급해요. 기존 키는 즉시 사용할 수 없게 됩니다.</div></span></button>
+        ${a.kind === "api" ? "" : `<button class="cell accent row-btn" data-x="reprompt"><span class="cell-main"><div class="cell-title">연결 안내문 다시 만들기</div><div class="cell-sub">새 키를 발급해요. 기존 키는 즉시 사용할 수 없게 됩니다.</div></span></button>`}
         ${a.builtin ? "" : `<button class="cell danger row-btn" data-x="delete"><span class="cell-main"><div class="cell-title">에이전트 삭제</div></span></button>`}
       </div>${a.builtin ? `<div class="footnote">기본 에이전트는 삭제할 수 없고, 프로필만 바꿀 수 있어요.</div>` : ""}` });
     const get = bindAgentForm(sh, a);
@@ -837,8 +863,9 @@
       const k = x.dataset.x;
       if (k === "cancel") sh.close();
       if (k === "save") { const v = get(); if (!v.name) return toast("이름을 입력해 주세요");
+        if (a.kind === "api") { const kk = $("#edKey", sh.el).value.trim(), mm = $("#edModel", sh.el).value.trim(); if (kk) v.api_key = kk; if (mm) v.model = mm; }
         try { await api(`/api/agents/${encodeURIComponent(id)}`, { method: "PATCH", body: v }); sh.close(); await loadAgents(); await loadRooms(); toast("저장했어요"); }
-        catch (err) { toast(err.status === 409 ? "이미 같은 이름의 에이전트가 있어요" : "저장하지 못했어요"); } }
+        catch (err) { toast(err.status === 409 ? "이미 같은 이름의 에이전트가 있어요" : (err.status === 422 || err.status === 502) ? err.message : "저장하지 못했어요"); } }
       if (k === "reprompt") { if (!await confirmSheet({ title: "새 키를 발급할까요?", message: "기존 안내문의 키는 바로 무효가 되어, 이 에이전트에 새 안내문을 다시 붙여넣어야 해요.", confirm: "새 키 발급" })) return;
         try { const r = await api(`/api/agents/${encodeURIComponent(id)}/token`, { method: "POST" }); sh.close(); await loadAgents(); setTimeout(() => promptSheet(agentById(id), r.token, false), 250); } catch (_) { toast("발급하지 못했어요"); } }
       if (k === "delete") { if (!await confirmSheet({ title: `${a.name}을(를) 삭제할까요?`, message: "이 에이전트와의 1:1 대화방과 대기 중인 요청이 함께 삭제돼요. 되돌릴 수 없어요.", confirm: "삭제", destructive: true })) return;
