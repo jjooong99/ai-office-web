@@ -472,6 +472,11 @@
   const handleList = () => { const l = []; S.agents.forEach(a => [a.name, a.nickname, a.fullName, a.id].filter(Boolean).forEach(h => l.push({ h: h.replace(/\s/g, "").toLowerCase(), a }))); return l.filter(x => x.h).sort((x, y) => y.h.length - x.h.length); };
   const textOn = hex => { const m = /^#?([0-9a-f]{6})$/i.exec(hex || ""); if (!m) return "#fff"; const n = parseInt(m[1], 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255; return (0.299 * r + 0.587 * g + 0.114 * b) > 170 ? "#1c1c1e" : "#fff"; };
   const iga = n => { const c = (n || "").trim().slice(-1).charCodeAt(0); return c >= 0xAC00 && c <= 0xD7A3 ? ((c - 0xAC00) % 28 ? "이" : "가") : "(이)가"; };
+  const desat = (hex, f = 0.5) => { const m = /^#?([0-9a-f]{6})$/i.exec(hex || ""); if (!m) return hex; const n = parseInt(m[1], 16); let r = (n >> 16) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255;
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn; let h = 0, sat = 0;
+    if (d) { sat = d / (1 - Math.abs(2 * l - 1)); h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; if (h < 0) h += 360; }
+    sat *= f; const c = (1 - Math.abs(2 * l - 1)) * sat, x = c * (1 - Math.abs((h / 60) % 2 - 1)), mm = l - c / 2; const [R, G, B] = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x];
+    return "#" + [R, G, B].map(v => Math.round((v + mm) * 255).toString(16).padStart(2, "0")).join(""); };
   const NAMECH = /[0-9a-zA-Z가-힣_-]/;
   function chipify(html) {  // 본문 속 @이름 을 에이전트 색 칩으로 (링크 안쪽은 건드리지 않는다)
     if (!html.includes("@")) return html;
@@ -480,7 +485,8 @@
       const low = tok.toLowerCase();
       const hit = hs.find(x => low.startsWith(x.h) && !NAMECH.test(tok.charAt(x.h.length) || " "));
       if (!hit) return all;
-      return `<span class="mchip" style="--c:${esc(hit.a.color)};--ct:${textOn(hit.a.color)}">@${tok.slice(0, hit.h.length)}</span>${tok.slice(hit.h.length)}`;
+      const soft = desat(hit.a.color, 0.5);
+      return `<span class="mchip" style="--c:${esc(soft)};--ct:${textOn(soft)}">@${tok.slice(0, hit.h.length)}</span>${tok.slice(hit.h.length)}`;
     })).join("");
   }
   const icon = n => `<svg class="i"><use href="#i-${n}"/></svg>`;
