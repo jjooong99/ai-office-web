@@ -1101,7 +1101,8 @@
   ];
   const PROVIDERS = {
     gemini: { name: "Gemini", models: ["gemini-flash-latest", "gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-2.5-flash", "gemini-2.5-pro"],
-      labels: { "gemini-flash-latest": "최신 Flash (자동)", "gemini-3.8-flash": "3.8 Flash", "gemini-3.6-flash": "3.6 Flash", "gemini-3.5-flash-lite": "3.5 Flash-Lite · 사용량 적음", "gemini-3.1-flash-lite": "3.1 Flash-Lite · 사용량 적음", "gemini-2.5-flash": "2.5 Flash", "gemini-2.5-pro": "2.5 Pro" }, keyPh: "AIza로 시작하는 Gemini API 키", acct: "내 Google 계정",
+      labels: { "gemini-flash-latest": "최신 Flash (자동)", "gemini-3.8-flash": "3.8 Flash · 무료 하루 20회", "gemini-3.6-flash": "3.6 Flash · 무료 하루 20회", "gemini-3.5-flash-lite": "3.5 Flash-Lite · 무료 하루 500회", "gemini-3.1-flash-lite": "3.1 Flash-Lite · 한도 미확인", "gemini-2.5-flash": "2.5 Flash", "gemini-2.5-pro": "2.5 Pro" },
+      limitNote: "무료 등급 기준 하루 요청 한도예요 (내 AI Studio 프로젝트 기준, 한국 시간 오후 5시쯤 초기화). 메시지 1개·회의 1턴이 요청 1회예요.", keyPh: "AIza로 시작하는 Gemini API 키", acct: "내 Google 계정",
       note: "무료로 발급받을 수 있어요", link: "https://aistudio.google.com/apikey", linkText: "aistudio.google.com/apikey" },
     grok: { name: "Grok", models: ["grok-4", "grok-3", "grok-3-mini"], keyPh: "Grok(xAI) API 키", acct: "내 xAI 계정",
       note: "xAI 콘솔에서 발급받아요 (사용량만큼 과금될 수 있어요)", link: "https://console.x.ai", linkText: "console.x.ai" },
@@ -1112,7 +1113,7 @@
     return `<div class="group"><div class="field-row"><label for="edKey">API 키</label><input id="edKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${keyHint ? "변경할 때만 입력 (현재 " + esc(keyHint) + ")" : pv.keyPh}"></div>
       <div class="field-row"><label for="edModel">모델</label><input id="edModel" type="text" list="apiModels" autocomplete="off" spellcheck="false" value="${esc(model)}"><datalist id="apiModels">${GEMINI_MODELS.map(m => `<option value="${m}">`).join("")}</datalist></div></div>
       <div class="model-chips" role="group" aria-label="모델 선택">${GEMINI_MODELS.map(m => `<button type="button" class="chip press" data-model="${esc(m)}" aria-pressed="${m === model}">${esc((pv.labels && pv.labels[m]) || m)}</button>`).join("")}</div>
-      <div class="footnote">🔑 키는 서버에 암호화해 저장하고 다시 보여주지 않아요. 서버가 이 키로 ${pv.name}을(를) 호출해 대신 답신하므로, 사용량은 ${pv.acct}에 청구돼요. 키는 <a href="${pv.link}" target="_blank" rel="noopener noreferrer">${pv.linkText}</a>에서 ${pv.note}.</div>`;
+      <div class="footnote">🔑 키는 서버에 암호화해 저장하고 다시 보여주지 않아요. 서버가 이 키로 ${pv.name}을(를) 호출해 대신 답신하므로, 사용량은 ${pv.acct}에 청구돼요. 키는 <a href="${pv.link}" target="_blank" rel="noopener noreferrer">${pv.linkText}</a>에서 ${pv.note}.</div>${pv.limitNote ? `<div class="footnote">${esc(pv.limitNote)}</div>` : ""}`;
   }
   function inviteSheet() {
     const draft = { name: "", role: "", emoji: "", image: "", color: COLORS[S.agents.length % COLORS.length] };
