@@ -126,8 +126,6 @@
     .chrome-top { top: 0; padding-top: env(safe-area-inset-top); border-bottom: .5px solid transparent; transition: border-color 160ms; }
     .chrome-top.edge-on { border-bottom-color: var(--sep); }
     .chrome-bottom { bottom: 0; padding-bottom: env(safe-area-inset-bottom); }
-    /* 키보드가 열려 있으면 홈바 여백이 필요 없다 (키보드가 그 자리를 덮음) */
-    html.kb .chrome-bottom { padding-bottom: 0; }
     .scroller { position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
 
     /* ───────── Large title header ───────── */
@@ -724,9 +722,6 @@
     navTo(1);
     loadFeed(true); startFeedPoll();
     setTimeout(() => { if (isWide()) $("#input").focus(); }, 60);
-    { const root = document.documentElement, inp = $("#input");
-      inp.addEventListener("focus", () => root.classList.add("kb"));
-      inp.addEventListener("blur", () => root.classList.remove("kb")); }
   }
   function backToList() { navTo(0); closeRoomState(); if (isWide()) { $("#chatView").hidden = true; $("#chatEmpty").style.display = "grid"; } }
 
