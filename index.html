@@ -342,7 +342,8 @@
       background: var(--bg-grouped); border-radius: 14px 14px 0 0; box-shadow: var(--shadow-sheet);
       transform: translate3d(0, calc(var(--s, 1) * 100%), 0); will-change: transform; padding-bottom: env(safe-area-inset-bottom); }
     :root[data-theme="light"] .sheet { background: #f2f2f7; }
-    .sheet.alert { background: var(--material-thick); backdrop-filter: saturate(180%) blur(30px); -webkit-backdrop-filter: saturate(180%) blur(30px); }
+    /* iOS Safari는 backdrop-filter가 걸린 채 화면 밖에서 올라오는 요소를 그리지 못하는 경우가 있어, 확인창은 불투명 배경을 쓴다 */
+    .sheet.alert, :root[data-theme="light"] .sheet.alert { background: var(--bg-elevated); backdrop-filter: none; -webkit-backdrop-filter: none; }
     @media (min-width: 820px) {
       .sheet { left: 50%; right: auto; bottom: auto; top: 50%; width: min(460px, calc(100vw - 32px)); border-radius: 16px; max-height: 86dvh;
         transform: translate(-50%, -50%) scale(calc(1 - var(--s, 1) * .05)); opacity: calc(1 - var(--s, 1)); box-shadow: 0 24px 80px rgba(0,0,0,.3); }
