@@ -590,6 +590,7 @@
     if (s < 86400) return `${Math.round(s / 3600)}시간 전`; return `${Math.round(s / 86400)}일 전`;
   }
   function profile(id) {
+    if (id === "api") return { id, name: "외부 연동", color: "#8e8e93", emoji: "🔌", image: "", role: "", missing: true };
     return agentById(id) || { id, name: id === "web" ? "나" : "삭제된 에이전트", color: "#8e8e93", emoji: "", image: "", role: "", missing: true };
   }
   function avatar(a, size = 48, extra = "") {
@@ -1312,7 +1313,8 @@
         if (!seenThread.has(key)) {
           seenThread.add(key);
           const text = it.topic || it.message.replace(/^\[자동 회의 \d+\/[\d무제한]+\]\s*/, "");
-          ev.push({ t: it.created_at, type: "user", text, atts: it.attachments || [] });
+          const by = it.sender_type === "agent" ? it.sender_id : it.sender_type === "api" ? "api" : "";
+          ev.push(by ? { t: it.created_at, type: "agent", from: by, text, atts: it.attachments || [], ext: true } : { t: it.created_at, type: "user", text, atts: it.attachments || [] });
           if (meeting) ev.push({ t: it.created_at + .0005, type: "sys", text: `🤝 자동 회의 시작 · ${label} · ${(it.participants || []).map(p => profile(p).name).join(" → ")}` });
         }
       } else if (meeting) {
@@ -1403,7 +1405,7 @@
       if (e.type === "user") html.push(`<div class="line out${gap}${last ? " last" : ""}${fresh}" data-eid="${eid}">${time}<div class="col">${attsHTML(e.atts)}${e.atts && e.atts.length && e.text === "(첨부 파일)" ? "" : `<div class="bubble">${rich(e.text)}</div>`}</div></div>`);
       else { const p = profile(e.from), group = (roomById(S.roomId) || {}).agent_ids && roomById(S.roomId).agent_ids.length > 1 || (items.some(i => (i.max_turns || 1) >= 2));
         html.push(`<div class="line in${gap}${last ? " last" : ""}${fresh}" data-eid="${eid}"><span class="av-slot">${first ? avatar(p, 38) : ""}</span><div class="col">
-          ${first && group ? `<div class="who" style="--c:${esc(p.color)}"><b>${esc(p.name)}</b>${(roomById(S.roomId) || {}).leader_id === e.from ? `<span class="chip">팀장</span>` : ""}${e.turn ? `<span class="chip">${e.turn}번째</span>` : ""}</div>` : ""}<div class="bubble">${rich(e.text)}</div></div>${time}</div>`); }
+          ${first && (group || e.ext) ? `<div class="who" style="--c:${esc(p.color)}"><b>${esc(p.name)}</b>${(roomById(S.roomId) || {}).leader_id === e.from ? `<span class="chip">팀장</span>` : ""}${e.turn ? `<span class="chip">${e.turn}번째</span>` : ""}</div>` : ""}${attsHTML(e.atts)}${e.atts && e.atts.length && e.text === "(첨부 파일)" ? "" : `<div class="bubble">${rich(e.text)}</div>`}</div>${time}</div>`); }
       prev = e;
     });
     typing.forEach((it, src) => { const p = profile(src);
