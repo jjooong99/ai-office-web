@@ -283,6 +283,15 @@
     .line.out.first .bubble::before { right: -6px; border-left: 7px solid var(--bubble-out); }
     .line.in.first .bubble { border-top-left-radius: 4px; }
     .line.out.first .bubble { border-top-right-radius: 4px; }
+    /* 외부 스타일(확장 프로그램 등)이 .line/.col 같은 흔한 클래스를 덮어써도 카톡식 가로 배치가 유지되도록 고정 */
+    #msgs .line { display: flex !important; flex-direction: row !important; flex-wrap: nowrap !important; align-items: flex-start !important; width: 100% !important; }
+    #msgs .line.out { justify-content: flex-end !important; }
+    #msgs .line.in { justify-content: flex-start !important; }
+    #msgs .line > .av-slot { display: block !important; flex: 0 0 38px !important; width: 38px !important; }
+    #msgs .line > .col { display: flex !important; flex-direction: column !important; flex: 0 1 auto !important; min-width: 0 !important; }
+    #msgs .line > .time { display: block !important; flex: 0 0 auto !important; align-self: flex-end !important; }
+    #msgs .line.typing .bubble { display: flex !important; }
+    #msgs .line.typing .bubble i { display: block !important; width: 7px !important; height: 7px !important; }
     .time { align-self: flex-end; font-size: 11px; color: var(--label-2); white-space: nowrap; margin-bottom: 1px; letter-spacing: 0; }
     .chip { display: inline-block; font-size: 11px; font-weight: 600; opacity: .85; margin-left: 6px; }
     .typing .bubble { padding: 12px 15px; display: flex; gap: 4px; }
@@ -1409,7 +1418,7 @@
       prev = e;
     });
     typing.forEach((it, src) => { const p = profile(src);
-      html.push(`<div class="line in gap first last typing" data-eid="typing-${esc(src)}"><span class="av-slot">${avatar(p, 38)}</span><div class="col"><div class="bubble" aria-label="${esc(p.name)} 입력 중"><i></i><i></i><i></i></div></div></div>`); });
+      html.push(`<div class="line in gap first last typing" data-eid="typing-${esc(src)}"><span class="av-slot">${avatar(p, 38)}</span><div class="col"><div class="who"><b>${esc(p.name)}</b></div><div class="bubble" aria-label="${esc(p.name)} 입력 중"><i></i><i></i><i></i></div></div></div>`); });
     if (!ev.length && !typing.size) html.push(`<div class="empty" style="padding-top:20vh"><b>대화를 시작해 보세요</b>아래에 메시지를 입력하면 에이전트에게 전달돼요.</div>`);
     box.innerHTML = html.join("");
     if (force || nearBottom || sc.dataset.stick === "1") { sc.scrollTop = sc.scrollHeight; $("#jumpBtn").hidden = true; sc.dataset.stick = ""; }
