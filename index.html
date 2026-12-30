@@ -448,6 +448,287 @@
       .press, .send { transition: opacity 150ms !important; }
       .press:active { transform: none; opacity: .6; }
     }
+
+    /* ═════════ AI 오피스 커넥트 (oc-*) — 에이전트 · 모니터 전용 네임스페이스 ═════════ */
+    :root, html[data-ocmood="day"] {
+      --oc-bg: #f4f6fa; --oc-surface: #ffffff; --oc-elev: #ffffff; --oc-muted: #edf1f7;
+      --oc-border: rgba(15, 23, 42, .08); --oc-text: #111827; --oc-text2: #4b5563; --oc-text3: #8b95a5;
+      --oc-accent: #4e8df5; --oc-accent-soft: rgba(78, 141, 245, .12);
+      --oc-working: #2563eb; --oc-working-bg: #dbeafe;
+      --oc-done: #16a34a; --oc-done-bg: #dcfce7;
+      --oc-idle: #d97706; --oc-idle-bg: #fef3c7;
+      --oc-record: #64748b; --oc-record-bg: #f1f5f9;
+      --oc-shadow: 0 6px 20px rgba(15, 23, 42, .06); --oc-shadow-float: 0 12px 32px rgba(15, 23, 42, .12);
+      --oc-top: rgba(244, 246, 250, .86); --oc-floor: #e8edf7; --oc-grid: rgba(78, 141, 245, .10);
+      --ag-pickle: #ffb6c1; --ag-claude: #d97757; --ag-gemini: #4e8df5; --ag-chatgpt: #10a37f; --ag-muse: #7c6bff;
+      --ag-perplexity: #20b2aa; --ag-aside: #f279a8; --ag-dots: #2f9bff; --ag-adot: #5865f2; --ag-bird: #03c75a; --ag-custom: #34c759;
+    }
+    html[data-ocmood="night"] {
+      --oc-bg: #0e1116; --oc-surface: #171b22; --oc-elev: #171b22; --oc-muted: #202632;
+      --oc-border: rgba(255, 255, 255, .09); --oc-text: #f3f4f6; --oc-text2: #a8b1c0; --oc-text3: #6b7280;
+      --oc-accent: #6ea4ff; --oc-accent-soft: rgba(78, 141, 245, .2);
+      --oc-working-bg: rgba(37, 99, 235, .22); --oc-done-bg: rgba(22, 163, 74, .22); --oc-idle-bg: rgba(217, 119, 6, .22); --oc-record-bg: rgba(100, 116, 139, .22);
+      --oc-shadow: 0 6px 20px rgba(0, 0, 0, .4); --oc-shadow-float: 0 14px 36px rgba(0, 0, 0, .55);
+      --oc-top: rgba(14, 17, 22, .86); --oc-floor: #161b24; --oc-grid: rgba(110, 164, 255, .08);
+    }
+    .oc { font-variant-numeric: tabular-nums; }
+    /* 탭별 크롬을 오피스 커넥트 팔레트로 (채팅·설정 탭은 기존 iOS 스타일 그대로) */
+    .shell[data-tab="agents"] .list-pane, .shell[data-tab="monitor"] .list-pane { background: var(--oc-bg); }
+    .shell[data-tab="agents"] #listTop, .shell[data-tab="monitor"] #listTop,
+    .shell[data-tab="agents"] #listBottom, .shell[data-tab="monitor"] #listBottom {
+      background: var(--oc-top); -webkit-backdrop-filter: saturate(150%) blur(18px); backdrop-filter: saturate(150%) blur(18px);
+      border-color: var(--oc-border); color: var(--oc-text);
+    }
+    .shell[data-tab="agents"] #listTop.edge-on, .shell[data-tab="monitor"] #listTop.edge-on { border-bottom-color: var(--oc-border); }
+    .shell[data-tab="agents"] .large-title, .shell[data-tab="monitor"] .large-title { color: var(--oc-text); }
+    .shell[data-tab="agents"] #searchBar, .shell[data-tab="monitor"] #searchBar { background: var(--oc-muted); color: var(--oc-text3); }
+    .shell[data-tab="agents"] #searchBar input, .shell[data-tab="monitor"] #searchBar input { color: var(--oc-text); }
+    .shell[data-tab="agents"] .tabbar, .shell[data-tab="monitor"] .tabbar { border-top-color: var(--oc-border); }
+    .shell[data-tab="agents"] .tab, .shell[data-tab="monitor"] .tab { color: var(--oc-text3); }
+    .shell[data-tab="agents"] .tab[aria-selected="true"], .shell[data-tab="monitor"] .tab[aria-selected="true"] { color: var(--oc-accent); }
+    .shell[data-tab="agents"] #composeBtn, .shell[data-tab="monitor"] #composeBtn { color: var(--oc-accent); }
+    @media (min-width: 820px) {
+      .shell[data-tab="agents"] .list-pane, .shell[data-tab="monitor"] .list-pane { width: auto; right: 0; border-right: 0; }
+      .shell[data-tab="agents"] .chat-pane { display: none; }
+      .shell[data-tab="agents"] #listBody, .shell[data-tab="monitor"] #listBody { max-width: 1120px; margin: 0 auto; }
+    }
+
+    /* 허브 바 (상단 크롬 안) */
+    #ocHub { padding: 0 16px 10px; }
+    #ocHub .oc-hubbar { max-width: 1088px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+    .oc-brand { display: flex; align-items: center; gap: 9px; margin-right: auto; min-width: 0; }
+    .oc-logo { width: 32px; height: 32px; border-radius: 11px; display: grid; place-items: center; flex: none;
+      background: linear-gradient(140deg, #ffd6e0, #ffb6c1 55%, #ff9ab2); color: #7a2e43; box-shadow: 0 4px 12px rgba(255, 140, 170, .35); }
+    .oc-logo svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+    .oc-brand b { display: block; font-size: 15px; font-weight: 700; letter-spacing: -.01em; line-height: 1.15; color: var(--oc-text); }
+    .oc-lead { display: inline-block; font-size: 11px; font-weight: 600; color: var(--oc-text2); background: var(--oc-muted); border: 1px solid var(--oc-border); padding: 1px 8px; border-radius: 999px; margin-top: 2px; white-space: nowrap; }
+    .oc-lead small { font-weight: 500; color: var(--oc-text3); }
+    .oc-chips { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .oc-chip { display: inline-flex; align-items: center; gap: 5px; height: 29px; padding: 0 10px; border-radius: 999px; background: var(--oc-surface);
+      border: 1px solid var(--oc-border); font-size: 12px; font-weight: 600; color: var(--oc-text2); white-space: nowrap; box-shadow: 0 1px 2px rgba(15, 23, 42, .04); font-variant-numeric: tabular-nums; }
+    button.oc-chip:active { transform: scale(.96); }
+    .oc-chip em { font-style: normal; font-size: 10.5px; font-weight: 700; color: var(--oc-accent); background: var(--oc-accent-soft); border-radius: 999px; padding: 1px 6px; }
+    .oc-chip.oc-sync { color: #fff; background: var(--oc-accent); border-color: transparent; box-shadow: 0 4px 12px rgba(78, 141, 245, .3); }
+    .oc-chip.oc-sync svg { width: 13px; height: 13px; stroke-width: 2.4; }
+    .oc-chip.oc-sync.busy svg { animation: oc-spin 1s linear infinite; }
+    .oc-chip.oc-sync[disabled] { opacity: .7; }
+    .oc-syncmeta { flex-basis: 100%; font-size: 11px; font-weight: 600; color: var(--oc-text3); text-align: right; margin-top: -2px; }
+    @keyframes oc-spin { to { transform: rotate(360deg); } }
+    .oc-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; background: var(--oc-record); flex: none; }
+    .oc-dot.working { background: var(--oc-working); } .oc-dot.done { background: var(--oc-done); } .oc-dot.idle { background: var(--oc-idle); } .oc-dot.record { background: var(--oc-record); }
+
+    /* 아바타 · 상태 점 · 상태 칩 */
+    .oc-av { position: relative; width: var(--sz, 42px); height: var(--sz, 42px); border-radius: 50%; flex: none; display: grid; place-items: center; overflow: hidden;
+      color: #fff; background: color-mix(in srgb, var(--ring, #34c759) 84%, #fff); box-shadow: 0 0 0 2.5px color-mix(in srgb, var(--ring, #34c759) 50%, transparent); }
+    .oc-av img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .oc-av svg { width: 58%; height: 58%; fill: none; stroke: #fff; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+    .oc-av svg.fill { fill: currentColor; stroke: none; }
+    .oc-av.oc-av-img { background: var(--oc-muted); box-shadow: 0 0 0 2.5px var(--ring, #34c759); }
+    .oc-emoji { font-size: calc(var(--sz, 42px) * .5); line-height: 1; }
+    .oc-avwrap { position: relative; flex: none; display: inline-grid; place-items: center; }
+    .oc-sdot { position: absolute; right: -3px; bottom: -3px; width: 13px; height: 13px; border-radius: 50%; border: 2.5px solid var(--oc-surface); background: var(--oc-record); }
+    .oc-sdot.working { background: var(--oc-working); animation: oc-pulse 1.8s ease-in-out infinite; }
+    .oc-sdot.done { background: var(--oc-done); } .oc-sdot.idle { background: var(--oc-idle); } .oc-sdot.record { background: var(--oc-record); }
+    @keyframes oc-pulse { 50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--oc-working) 25%, transparent); } }
+    .oc-stchip { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: var(--oc-record-bg); color: var(--oc-record); white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .oc-stchip.working { background: var(--oc-working-bg); color: var(--oc-working); }
+    .oc-stchip.done { background: var(--oc-done-bg); color: var(--oc-done); }
+    .oc-stchip.idle { background: var(--oc-idle-bg); color: var(--oc-idle); }
+    .oc-stchip .oc-dot { width: 6px; height: 6px; background: currentColor; }
+
+    /* 에이전트 탭 — 오피스 허브 */
+    .oc-office { padding: 8px 16px 28px; }
+    .oc-subbar { display: flex; align-items: center; justify-content: space-between; gap: 8px 10px; margin: 2px 0 12px; flex-wrap: wrap; }
+    .oc-seg { display: inline-flex; background: var(--oc-muted); border-radius: 12px; padding: 3px; gap: 2px; border: 1px solid var(--oc-border); }
+    .oc-seg button { padding: 6px 14px; border-radius: 9px; font-size: 13px; font-weight: 700; color: var(--oc-text2); display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+    .oc-seg button svg { width: 14px; height: 14px; }
+    .oc-seg button[aria-pressed="true"] { background: var(--oc-surface); color: var(--oc-text); box-shadow: 0 2px 8px rgba(15, 23, 42, .12); }
+    .oc-subinfo { font-size: 12.5px; font-weight: 500; color: var(--oc-text2); }
+    .oc-card { background: var(--oc-surface); border: 1px solid var(--oc-border); border-radius: 20px; box-shadow: var(--oc-shadow); padding: 16px; min-width: 0; }
+    .oc-empty { padding: 22px 8px; text-align: center; font-size: 13px; color: var(--oc-text3); line-height: 1.5; }
+    .oc-empty b { color: var(--oc-text); font-size: 15px; }
+
+    /* 3D 아이소메트릭 오피스 */
+    .oc-scene-wrap { position: relative; border-radius: 22px; overflow: hidden; border: 1px solid var(--oc-border); box-shadow: var(--oc-shadow);
+      background: radial-gradient(120% 80% at 50% 0%, color-mix(in srgb, var(--oc-accent) 10%, transparent), transparent 60%), linear-gradient(180deg, var(--oc-surface), var(--oc-muted)); }
+    .oc-scene-scroll { overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; }
+    .oc-scene { position: relative; height: 540px; min-width: 880px; max-width: 100%; margin: 0 auto; perspective: 1700px; perspective-origin: 50% 46%; }
+    .oc-floor { position: absolute; left: 50%; top: 50%; width: 800px; height: 560px; margin: -280px 0 0 -400px;
+      transform: rotateX(58deg) rotateZ(-42deg); transform-style: preserve-3d; border-radius: 26px;
+      background:
+        linear-gradient(90deg, var(--oc-grid) 1px, transparent 1px) 0 0 / 40px 40px,
+        linear-gradient(var(--oc-grid) 1px, transparent 1px) 0 0 / 40px 40px,
+        radial-gradient(90% 90% at 50% 45%, color-mix(in srgb, var(--oc-accent) 13%, var(--oc-floor)) 0%, var(--oc-floor) 72%);
+      box-shadow: 0 46px 60px -24px rgba(15, 23, 42, .35), inset 0 0 0 2px var(--oc-border); }
+    .oc-floor::before { content: ""; position: absolute; inset: 14px; border-radius: 18px; border: 2px dashed color-mix(in srgb, var(--oc-accent) 22%, transparent); pointer-events: none; }
+    .oc-station { position: absolute; width: 0; height: 0; transform-style: preserve-3d; }
+    .oc-station .oc-desk-top { position: absolute; left: -62px; top: -32px; width: 124px; height: 64px; border-radius: 15px; transform: translateZ(22px);
+      background: linear-gradient(135deg, color-mix(in srgb, var(--ag) 44%, var(--oc-surface)), color-mix(in srgb, var(--ag) 20%, var(--oc-surface)));
+      border: 2px solid color-mix(in srgb, var(--ag) 62%, transparent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--ag) 12%, transparent); }
+    .oc-station .oc-desk-top::after { content: ""; position: absolute; left: 50%; top: 50%; width: 42px; height: 26px; transform: translate(-50%, -50%); border-radius: 6px;
+      background: linear-gradient(160deg, color-mix(in srgb, var(--ag) 78%, #0f172a), color-mix(in srgb, var(--ag) 52%, #0f172a)); opacity: .8; box-shadow: 0 0 12px color-mix(in srgb, var(--ag) 55%, transparent); }
+    .oc-station .oc-desk-front { position: absolute; left: -62px; top: 32px; width: 124px; height: 22px; transform-origin: 50% 0; transform: translateZ(22px) rotateX(-90deg);
+      background: color-mix(in srgb, var(--ag) 42%, #0f172a); border-radius: 0 0 10px 10px; opacity: .9; }
+    .oc-station.working .oc-desk-top::after { animation: oc-glow 2.4s ease-in-out infinite; }
+    @keyframes oc-glow { 50% { opacity: 1; box-shadow: 0 0 22px color-mix(in srgb, var(--ag) 85%, transparent); } }
+    .oc-nodes { position: absolute; inset: 0; pointer-events: none; }
+    .oc-node { position: absolute; width: 130px; pointer-events: auto; transform: translate(-50%, -100%); border: 0; background: none; padding: 0; text-align: left; }
+    .oc-node:focus-visible { outline: none; }
+    .oc-node-in { position: relative; display: flex; align-items: center; gap: 7px; padding: 7px 8px; border-radius: 16px; background: var(--oc-surface);
+      border: 1.5px solid color-mix(in srgb, var(--ag) 48%, var(--oc-border)); box-shadow: var(--oc-shadow-float);
+      transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease; }
+    .oc-node-in::after { content: ""; position: absolute; left: 50%; bottom: -6px; width: 9px; height: 9px; transform: translateX(-50%) rotate(45deg);
+      background: var(--oc-surface); border-right: 1.5px solid color-mix(in srgb, var(--ag) 48%, var(--oc-border)); border-bottom: 1.5px solid color-mix(in srgb, var(--ag) 48%, var(--oc-border)); }
+    .oc-node:hover .oc-node-in, .oc-node:focus-visible .oc-node-in { transform: translateY(-3px); border-color: var(--ag); }
+    .oc-node .oc-av { --sz: 34px; }
+    .oc-node .oc-sdot { width: 12px; height: 12px; }
+    .oc-node.working .oc-node-in { animation: oc-bob 3.2s ease-in-out infinite; }
+    @keyframes oc-bob { 50% { transform: translateY(-4px); } }
+    .oc-btext { min-width: 0; display: flex; flex-direction: column; gap: 1px; flex: 1; }
+    .oc-btext b { font-size: 12.5px; font-weight: 700; color: var(--oc-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -.01em; }
+    .oc-btext small { font-size: 10.5px; font-weight: 600; color: var(--oc-text2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .oc-btext small.working { color: var(--oc-working); } .oc-btext small.done { color: var(--oc-done); } .oc-btext small.idle { color: var(--oc-idle); }
+    .oc-scene-tag { position: absolute; left: 14px; top: 12px; display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px;
+      background: color-mix(in srgb, var(--oc-surface) 82%, transparent); border: 1px solid var(--oc-border); font-size: 11px; font-weight: 700; color: var(--oc-text2); letter-spacing: .02em; }
+    .oc-scene-hint { display: none; padding: 8px 12px 0; font-size: 11.5px; font-weight: 600; color: var(--oc-text3); text-align: center; }
+    @media (max-width: 900px) { .oc-scene-hint { display: block; } }
+
+    /* 2D 카드 그리드 */
+    .oc-grid2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(232px, 1fr)); gap: 12px; }
+    .oc-card2 { position: relative; display: flex; flex-direction: column; gap: 10px; text-align: left; padding: 15px 14px 13px; border-radius: 18px; overflow: hidden;
+      background: var(--oc-surface); border: 1px solid var(--oc-border); box-shadow: var(--oc-shadow); transition: transform .16s ease, box-shadow .16s ease; }
+    .oc-card2::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: var(--ag); opacity: .9; }
+    .oc-card2:hover { transform: translateY(-2px); box-shadow: var(--oc-shadow-float); }
+    .oc-card2-top { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .oc-card2-top > span:last-child { min-width: 0; flex: 1; }
+    .oc-card2-name { display: block; font-size: 15px; font-weight: 650; color: var(--oc-text); letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .oc-card2-role { display: block; font-size: 12.5px; color: var(--oc-text2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+    .oc-card2-bottom { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .oc-card2-meta { font-size: 11px; font-weight: 600; color: var(--oc-text3); margin-left: auto; white-space: nowrap; }
+
+    .oc-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; padding: 10px 4px 2px; font-size: 11.5px; font-weight: 600; color: var(--oc-text2); }
+    .oc-legend span { display: inline-flex; align-items: center; gap: 5px; }
+    .oc-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .oc-btn { display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 15px; border-radius: 12px; font-size: 13px; font-weight: 700; color: var(--oc-text);
+      background: var(--oc-surface); border: 1px solid var(--oc-border); box-shadow: var(--oc-shadow); }
+    .oc-btn.primary { background: var(--oc-accent); color: #fff; border-color: transparent; box-shadow: 0 6px 16px rgba(78, 141, 245, .3); }
+    .oc-btn svg { width: 15px; height: 15px; }
+    .oc-btn[disabled] { opacity: .55; }
+    .oc-foot { margin: 14px 2px 0; font-size: 12px; line-height: 1.5; color: var(--oc-text3); }
+
+    /* 모니터 대시보드 */
+    .oc-dash-wrap { padding: 6px 16px 28px; }
+    .oc-win { display: flex; align-items: center; gap: 10px; margin: 2px 0 12px; flex-wrap: wrap; }
+    .oc-win .seg { background: var(--oc-muted); border: 1px solid var(--oc-border); border-radius: 12px; padding: 3px; }
+    .oc-win .seg button { color: var(--oc-text2); border-radius: 9px; padding: 5px 12px; }
+    .oc-win .seg button[aria-pressed="true"] { background: var(--oc-surface); color: var(--oc-text); box-shadow: 0 2px 8px rgba(15, 23, 42, .12); }
+    .oc-dash { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: "server" "queue" "activity" "rules" "lanes" "failures" "roster"; }
+    @media (min-width: 900px) {
+      .oc-dash { grid-template-columns: minmax(0, 1.52fr) minmax(0, 1fr);
+        grid-template-areas: "server server" "activity queue" "activity rules" "lanes roster" "failures roster"; align-items: start; }
+    }
+    .oc-server { grid-area: server; } .oc-queuecard { grid-area: queue; } .oc-rulescard { grid-area: rules; }
+    .oc-lanes { grid-area: lanes; } .oc-activity { grid-area: activity; } .oc-failures { grid-area: failures; } .oc-roster { grid-area: roster; }
+    .oc-card-h { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; min-width: 0; }
+    .oc-card-h h3 { margin: 0; font-size: 14px; font-weight: 700; letter-spacing: -.01em; color: var(--oc-text); white-space: nowrap; }
+    .oc-cardic { font-size: 14px; line-height: 1; }
+    .oc-card-h .oc-hsub { font-size: 11.5px; font-weight: 600; color: var(--oc-text3); margin-left: auto; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .oc-server-top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .oc-server-ic { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; background: var(--oc-accent-soft); color: var(--oc-accent); flex: none; font-size: 22px; }
+    .oc-server-ic svg { width: 22px; height: 22px; }
+    .oc-server-name { min-width: 0; }
+    .oc-server-name b { display: block; font-size: 15px; font-weight: 700; color: var(--oc-text); }
+    .oc-server-name small { font-size: 12px; color: var(--oc-text2); }
+    .oc-badge { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 700; background: var(--oc-done-bg); color: var(--oc-done); margin-left: auto; white-space: nowrap; }
+    .oc-badge.warn { background: var(--oc-idle-bg); color: var(--oc-idle); }
+    .oc-badge.bad { background: color-mix(in srgb, #ef4444 18%, transparent); color: #ef4444; }
+    .oc-kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
+    @media (min-width: 600px) { .oc-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    .oc-kpi { padding: 10px 12px; border-radius: 14px; background: var(--oc-muted); border: 1px solid var(--oc-border); min-width: 0; }
+    .oc-kpi .k { font-size: 11.5px; font-weight: 600; color: var(--oc-text2); }
+    .oc-kpi .v { font-size: 22px; font-weight: 750; letter-spacing: -.02em; margin-top: 2px; color: var(--oc-text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .oc-kpi .v small { font-size: 12px; font-weight: 600; color: var(--oc-text2); margin-left: 2px; }
+    .oc-kpi .v.bad { color: #ef4444; } .oc-kpi .v.warn { color: var(--oc-idle); }
+    .oc-kpi .sub { font-size: 11px; color: var(--oc-text3); margin-top: 2px; }
+    .oc-sumline { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+    .oc-note { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; color: var(--oc-text2); background: var(--oc-muted); padding: 6px 10px; border-radius: 10px; }
+    .oc-note.ok { background: var(--oc-done-bg); color: var(--oc-done); }
+    .oc-note.warn { background: var(--oc-idle-bg); color: var(--oc-idle); }
+    .oc-note.bad { background: color-mix(in srgb, #ef4444 14%, transparent); color: #ef4444; }
+
+    .oc-qlist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+    .oc-q { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 8px 9px; border-radius: 14px; background: var(--oc-muted); border: 1px solid transparent; }
+    .oc-q:hover { border-color: var(--oc-border); }
+    .oc-q-time { flex: none; width: 48px; text-align: center; font-size: 12.5px; font-weight: 750; color: var(--oc-text); background: var(--oc-surface); border-radius: 9px; padding: 4px 0; border: 1px solid var(--oc-border); font-variant-numeric: tabular-nums; }
+    .oc-q.next { border-color: color-mix(in srgb, var(--oc-accent) 45%, transparent); background: var(--oc-accent-soft); }
+    .oc-q.next .oc-q-time { background: var(--oc-accent); color: #fff; border-color: transparent; }
+    .oc-q-main { min-width: 0; flex: 1; }
+    .oc-q-title { display: block; font-size: 13px; font-weight: 650; color: var(--oc-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .oc-q-sub { display: block; font-size: 11px; color: var(--oc-text3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+    .oc-q-state { flex: none; font-size: 10.5px; font-weight: 700; padding: 3px 7px; border-radius: 999px; background: var(--oc-surface); color: var(--oc-text2); border: 1px solid var(--oc-border); white-space: nowrap; }
+    .oc-q-state.running { background: var(--oc-working-bg); color: var(--oc-working); border-color: transparent; }
+    .oc-q-state.done { background: var(--oc-done-bg); color: var(--oc-done); border-color: transparent; }
+    .oc-q-state.blocked { background: var(--oc-idle-bg); color: var(--oc-idle); border-color: transparent; }
+    .oc-q.past:not(.next) .oc-q-title { color: var(--oc-text2); }
+    .oc-hintrow { margin-top: 9px; font-size: 11px; color: var(--oc-text3); }
+
+    .oc-rules-sec h4 { margin: 10px 0 6px; font-size: 12px; font-weight: 700; color: var(--oc-text2); letter-spacing: .01em; }
+    .oc-routine { display: flex; flex-wrap: wrap; gap: 6px; }
+    .oc-tag { font-size: 11.5px; font-weight: 600; padding: 4px 9px; border-radius: 999px; background: var(--oc-muted); color: var(--oc-text); border: 1px solid var(--oc-border); }
+    .oc-rulelist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 7px; }
+    .oc-rulelist li { position: relative; padding-left: 18px; font-size: 12.5px; line-height: 1.45; color: var(--oc-text); }
+    .oc-rulelist li::before { content: ""; position: absolute; left: 2px; top: 5px; width: 8px; height: 8px; border-radius: 3px; background: var(--oc-accent); }
+    .oc-rules-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; margin-top: 12px; font-size: 11.5px; color: var(--oc-text3); font-variant-numeric: tabular-nums; }
+    .oc-minibtn { font-size: 11.5px; font-weight: 700; color: var(--oc-accent); background: var(--oc-accent-soft); padding: 5px 10px; border-radius: 999px; }
+
+    .oc-lanes .tl-row { display: flex; align-items: center; gap: 8px; height: 30px; }
+    .oc-lanes .tl-name { width: 58px; flex: none; font-size: 12px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--oc-text); }
+    .oc-lanes .tl-lane { position: relative; flex: 1; height: 20px; border-radius: 6px; background: repeating-linear-gradient(90deg, transparent 0 24.9%, var(--oc-border) 24.9% 25%); }
+    .oc-lanes .tl-bar { position: absolute; top: 2px; bottom: 2px; min-width: 6px; border-radius: 5px; background: var(--c); }
+    .oc-lanes .tl-bar.failed { background: #ef4444; }
+    .oc-lanes .tl-bar.pending { background: repeating-linear-gradient(135deg, var(--c) 0 5px, transparent 5px 9px); outline: 1px solid var(--c); animation: tlp 1.4s ease-in-out infinite; }
+    .oc-lanes .tl-axis { display: flex; justify-content: space-between; margin: 2px 0 0 66px; font-size: 10.5px; color: var(--oc-text3); font-variant-numeric: tabular-nums; }
+    .oc-lanes .tl-empty { padding: 18px 0; text-align: center; font-size: 13px; color: var(--oc-text3); }
+
+    .oc-filters { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+    .oc-fchip { font-size: 11.5px; font-weight: 700; padding: 5px 11px; border-radius: 999px; background: var(--oc-muted); color: var(--oc-text2); border: 1px solid transparent; }
+    .oc-fchip small { font-size: 10.5px; opacity: .8; font-weight: 700; }
+    .oc-fchip[aria-pressed="true"] { background: var(--oc-text); color: var(--oc-surface); }
+    .oc-feed { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+    .oc-fitem { display: flex; gap: 10px; padding: 9px 2px; align-items: flex-start; }
+    .oc-fitem + .oc-fitem { border-top: 1px solid var(--oc-border); }
+    .oc-fdot { flex: none; width: 24px; height: 24px; border-radius: 8px; display: grid; place-items: center; font-size: 11px; font-weight: 800; background: var(--oc-done-bg); color: var(--oc-done); margin-top: 1px; }
+    .oc-fdot.check { background: var(--oc-idle-bg); color: var(--oc-idle); }
+    .oc-fdot.system { background: var(--oc-record-bg); color: var(--oc-record); }
+    .oc-fmain { min-width: 0; flex: 1; }
+    .oc-fwho { display: block; font-size: 12.5px; font-weight: 700; color: var(--oc-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .oc-ftext { display: block; font-size: 12.5px; color: var(--oc-text2); line-height: 1.4; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: 1px; }
+    .oc-ftime { flex: none; font-size: 11px; font-weight: 600; color: var(--oc-text3); white-space: nowrap; margin-top: 2px; font-variant-numeric: tabular-nums; }
+
+    .oc-row { display: flex; align-items: center; gap: 10px; padding: 8px 2px; }
+    .oc-row + .oc-row { border-top: 1px solid var(--oc-border); }
+    .oc-row-main { flex: 1; min-width: 0; }
+    .oc-row-title { font-size: 13px; font-weight: 650; color: var(--oc-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .oc-row-sub { font-size: 11.5px; color: var(--oc-text3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; margin-top: 1px; }
+    .oc-pill { font-size: 10.5px; font-weight: 700; padding: 3px 8px; border-radius: 999px; white-space: nowrap; background: var(--oc-muted); color: var(--oc-text2); flex: none; }
+    .oc-pill.on { background: var(--oc-done-bg); color: var(--oc-done); }
+    .oc-pill.pend { background: var(--oc-working-bg); color: var(--oc-working); }
+    .oc-pill.bad { background: color-mix(in srgb, #ef4444 16%, transparent); color: #ef4444; }
+    .oc-retry { font-size: 12px; font-weight: 700; color: var(--oc-accent); padding: 6px 10px; border-radius: 10px; background: var(--oc-accent-soft); flex: none; }
+
+    /* 에이전트 상세 시트 (oc 테마) */
+    .oc-sheet-hero { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 8px 16px 4px; text-align: center; }
+    .oc-sheet-hero .oc-av { box-shadow: 0 0 0 3px var(--ring, #34c759); }
+    .oc-sheet-hero .oc-sdot { width: 17px; height: 17px; border-color: var(--bg-grouped); }
+    .oc-sheet-name { font-size: 20px; font-weight: 700; letter-spacing: -.01em; color: var(--label); margin-top: 4px; }
+    .oc-sheet-role { font-size: 13px; color: var(--label-2); }
+    .oc-sheet-hero .oc-stchip { margin-top: 3px; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .oc-node.working .oc-node-in, .oc-sdot.working, .oc-chip.oc-sync.busy svg, .oc-station.working .oc-desk-top::after, .oc-lanes .tl-bar.pending { animation: none !important; }
+      .oc-card2, .oc-node-in { transition: none !important; }
+    }
   </style>
 </head>
 <body>
@@ -467,6 +748,9 @@
       <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
       <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></symbol>
       <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20.2 11.2a8.2 8.2 0 10-2.4 6.2"/><path d="M20.5 4.4v6.8h-6.8"/></symbol>
+      <symbol id="i-cube" viewBox="0 0 24 24"><path d="M12 2.8l8.2 4.6v9.2L12 21.2l-8.2-4.6V7.4z"/><path d="M3.8 7.4L12 12l8.2-4.6"/><path d="M12 12v9.2"/></symbol>
+      <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/></symbol>
     </defs>
   </svg>
 
@@ -487,6 +771,7 @@
             <button class="icon-btn press" id="composeBtn" data-act="new-room" aria-label="새 대화방"><svg class="i"><use href="#i-compose"/></svg></button>
           </div>
           <label class="search" id="searchBar"><svg class="i"><use href="#i-search"/></svg><input id="searchInput" type="search" placeholder="검색" autocomplete="off" /></label>
+          <div id="ocHub" class="oc" hidden></div>
         </div>
         <div class="scroller" id="listScroll"><div id="listBody"></div></div>
         <nav class="chrome-bottom material" id="listBottom">
@@ -821,9 +1106,385 @@
     });
   }
 
+  /* ═══════════ AI 오피스 커넥트 (에이전트 · 모니터 개편) ═══════════ */
+  const OC_K = { theme: "aioffice_v2_theme", mood: "aioffice_v2_mood", queue: "aioffice_v2_leader_queue", rules: "aioffice_v2_rules", meta: "aioffice_v2_node_meta", weather: "aioffice_v2_weather_label" };
+  const ocJson = (k, fb) => { try { const v = localStorage.getItem(k); return v == null ? fb : JSON.parse(v); } catch (_) { return fb; } };
+  const ocSave = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} };
+  const ocView = () => localStorage.getItem(OC_K.theme) === "2d" ? "2d" : "3d";
+  const ocMoodMode = () => { const m = localStorage.getItem(OC_K.mood); return m === "day" || m === "night" ? m : "auto"; };
+  function ocResolveMood() {
+    const m = ocMoodMode();
+    if (m === "day" || m === "night") return m;
+    const dark = document.documentElement.getAttribute("data-theme") === "dark";
+    const h = new Date().getHours();
+    return (dark || h < 7 || h >= 19) ? "night" : "day";
+  }
+  function ocApplyMood() { document.documentElement.setAttribute("data-ocmood", ocResolveMood()); }
+  const ocHHMM = d => { const x = new Date(d); return String(x.getHours()).padStart(2, "0") + ":" + String(x.getMinutes()).padStart(2, "0"); };
+  (function () { const R = ocJson(OC_K.rules, null); S.lastSync = R && R.syncTime ? Date.parse(R.syncTime) : null; S.ocFeed = "all"; })();
+
+  /* 시그니처 컬러 · 도형 (AI 오피스 커넥트 노드 매핑) */
+  const OC_SIGS = [
+    { id: "pickle", re: /pickle|피클|춘식/i, color: "#ffb6c1", shape: "sun" },
+    { id: "claude", re: /claude|클로드/i, color: "#d97757", shape: "spark" },
+    { id: "gemini", re: /gemini|제미나이|잼민/i, color: "#4e8df5", shape: "star" },
+    { id: "chatgpt", re: /chatgpt|챗gpt|gpt|openai|덕배/i, color: "#10a37f", shape: "gpt" },
+    { id: "muse", re: /muse|뮤즈/i, color: "#7c6bff", shape: "bot" },
+    { id: "perplexity", re: /perplexity|퍼플렉|뉴비/i, color: "#20b2aa", shape: "search" },
+    { id: "aside", re: /aside/i, color: "#f279a8", shape: "dots" },
+    { id: "dots", re: /dots|닷츠/i, color: "#2f9bff", shape: "dots" },
+    { id: "adot", re: /adot|에이닷/i, color: "#5865f2", shape: "adot" },
+    { id: "bird", re: /bird|버드|네이버/i, color: "#03c75a", shape: "bird" },
+  ];
+  const OC_SHAPES = {
+    sun: '<circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.4M12 19v2.4M2.6 12H5M19 12h2.4M5.4 5.4l1.7 1.7M16.9 16.9l1.7 1.7M18.6 5.4l-1.7 1.7M7.1 16.9l-1.7 1.7"/>',
+    spark: '<path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"/>',
+    star: '<path d="M12 2.8l2.2 6.2 6.4 1.9-5 4.2.5 6.5L12 18.4l-4.1 3.2.5-6.5-5-4.2 6.4-1.9z"/>',
+    gpt: '<path d="M12 2.9l7.6 4.4v8.9L12 20.6l-7.6-4.4V7.3z"/><circle cx="12" cy="11.8" r="2.6"/>',
+    bot: '<rect x="4.5" y="8" width="15" height="11" rx="3.4"/><path d="M12 4.4V8"/><circle cx="12" cy="3.6" r=".9"/><path d="M9 13.2v1.4M15 13.2v1.4"/>',
+    search: '<circle cx="10.6" cy="10.6" r="6"/><path d="M15.4 15.4l4.4 4.4"/>',
+    dots: '<circle cx="6.4" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="17.6" cy="12" r="1.9"/>',
+    adot: '<path d="M5.4 19L12 4.6 18.6 19"/><path d="M8.2 14.2h7.6"/>',
+    bird: '<path d="M20 6.6c-.8.5-1.7.8-2.6 1a3.9 3.9 0 00-6.7 2.7v.9A9.2 9.2 0 014 7.2s-3.2 6.2 2.8 9a9.8 9.8 0 01-5 1.2c6.1 3.2 13.5 0 13.5-7.6 0-.3 0-.6-.1-.9A6.5 6.5 0 0020 6.6z"/>',
+    cloud: '<path d="M7.2 18.2h9.6a3.7 3.7 0 00.6-7.4A5.4 5.4 0 007 9.4a4.4 4.4 0 00.2 8.8z"/>',
+  };
+  const ocShape = n => `<svg viewBox="0 0 24 24" aria-hidden="true"${n === "dots" ? ' class="fill"' : ""}>${OC_SHAPES[n] || OC_SHAPES.bot}</svg>`;
+  function ocSig(a) {
+    const mt = (ocJson(OC_K.meta, {}) || {})[a.id] || {};
+    const nm = `${a.fullName || a.name || ""} ${a.nickname || ""} ${a.id || ""}`;
+    const s = OC_SIGS.find(x => x.re.test(nm));
+    return { shape: mt.shape || (s && s.shape) || "", color: mt.color || (s && s.color) || a.color || "#34c759", record: !!mt.isRecordOnly };
+  }
+  function ocAvatar(a, sig, size = 42) {
+    const st = `--sz:${size}px;--ring:${esc(sig.color)}`;
+    if (a.image && /^data:image\//.test(a.image)) return `<span class="oc-av oc-av-img" style="${st}"><img alt="" draggable="false" src="${esc(a.image)}"></span>`;
+    if (!sig.shape && a.emoji) return `<span class="oc-av" style="${st}"><span class="oc-emoji">${esc(a.emoji)}</span></span>`;
+    return `<span class="oc-av" style="${st}">${ocShape(sig.shape || "bot")}</span>`;
+  }
+  /* 상태: working(파랑) · done(초록) · idle(주황) · record(회색) */
+  function ocStatus(a) {
+    const st = agentStatus(a);
+    const sig = ocSig(a);
+    const ma = S.mon && (S.mon.agents || []).find(x => x.id === a.id);
+    if (sig.record) return { key: "record", label: "기록용", detail: st.detail || "기록용으로 표시된 팀원", online: false };
+    if (st.online) {
+      const now = Date.now() / 1000;
+      const pending = ma ? ma.pending > 0 : false;
+      const recent = a.last_seen && (now - a.last_seen) < 150;
+      if (pending || recent) return { key: "working", label: pending ? `작업 중 · ${ma.pending}건` : "작업 중", detail: pending ? `처리 중인 요청 ${ma.pending}건` : st.detail, online: true };
+      return { key: "done", label: "온라인 · 완료", detail: st.detail, online: true };
+    }
+    if (st.cls === "bad") return { key: "idle", label: "연결 오류", detail: st.detail, online: false };
+    if (st.cls === "warn") return { key: "idle", label: "응답 없음", detail: st.detail, online: false };
+    if (a.has_token || a.builtin || a.last_seen) return { key: "idle", label: "대기 · 오프라인", detail: st.detail, online: false };
+    return { key: "record", label: "미연결 · 기록용", detail: st.detail, online: false };
+  }
+
+  /* 허브 바 (AI 비서실 · 팀장 배지 · 무드 · 온라인 요약 · 전체 동기화) */
+  function ocHubHTML() {
+    const total = S.agents.length, on = S.agents.filter(a => agentStatus(a).online).length;
+    const mood = ocResolveMood(), mode = ocMoodMode();
+    const wlabel = localStorage.getItem(OC_K.weather) || "수원";
+    const modeTxt = mode === "auto" ? "자동" : mode === "day" ? "낮" : "밤";
+    return `<div class="oc-hubbar oc">
+      <div class="oc-brand"><span class="oc-logo">${ocShape("sun")}</span>
+        <div><b>AI 비서실</b><span class="oc-lead">팀장 · 춘식 <small>(피클 AI)</small></span></div></div>
+      <div class="oc-chips">
+        <button class="oc-chip oc-mood press" data-act="oc-mood" title="클릭: 자동 → 낮 → 밤" aria-label="무드 전환 (${modeTxt})"><span>${mood === "night" ? "🌙" : "☀️"} ${esc(wlabel)} · ${mood === "night" ? "밤" : "낮"}</span><em>${modeTxt}</em></button>
+        <span class="oc-chip oc-online"><i class="oc-dot done"></i>온라인 ${on} · 오프라인 ${Math.max(0, total - on)}</span>
+        <button class="oc-chip oc-sync press${S.ocSyncing ? " busy" : ""}" data-act="oc-sync"${S.ocSyncing ? " disabled" : ""} aria-label="전체 동기화">${icon("refresh")}${S.ocSyncing ? "동기화 중…" : "전체 동기화"}</button>
+      </div>
+      ${S.lastSync ? `<div class="oc-syncmeta">최종 동기화 ${ocHHMM(S.lastSync)}</div>` : ""}
+    </div>`;
+  }
+  async function ocSyncAll() {
+    if (S.ocSyncing) return;
+    S.ocSyncing = true;
+    if (S.tab === "agents" || S.tab === "monitor") renderList();
+    try {
+      const [ag, mon] = await Promise.all([
+        api("/api/agents", { quiet: true }),
+        api("/api/monitor?hours=24", { quiet: true }).catch(() => null),
+      ]);
+      S.agents = ((ag && ag.agents) || []).map(withDisplay);
+      if (mon) { S.mon = mon; S.monHours = 24; S.monErr = ""; }
+      S.lastSync = Date.now();
+      const R = ocRules(); R.syncTime = new Date(S.lastSync).toISOString(); ocSave(OC_K.rules, R);
+      toast(`전체 동기화 완료 · 팀원 ${S.agents.length}명`);
+    } catch (e) { toast("동기화하지 못했어요. 잠시 후 다시 시도해 주세요"); }
+    S.ocSyncing = false;
+    if (S.tab === "agents" || S.tab === "monitor") renderList();
+  }
+
+  /* 팀장 대기 큐 (localStorage: aioffice_v2_leader_queue) */
+  const OC_DEFAULT_QUEUE = [
+    { time: "07:00", title: "매장 브리핑", sub: "피클 AI · 아침 브리핑", state: "scheduled" },
+    { time: "09:00", title: "광고·음악 블로그 발행", sub: "피클 AI · 09시 회차", state: "scheduled" },
+    { time: "13:00", title: "광고·음악 블로그 발행", sub: "피클 AI · 13시 회차", state: "scheduled" },
+    { time: "15:00", title: "쇼핑 추천 블로그 발행", sub: "피클 AI · 15시 회차", state: "scheduled" },
+    { time: "17:00", title: "광고·음악 블로그 발행", sub: "피클 AI · 17시 회차", state: "scheduled" },
+    { time: "18:30", title: "설문 패널 매일 순회", sub: "피클 AI · 9개 패널", state: "scheduled" },
+    { time: "19:00", title: "게임 정보 블로그 발행", sub: "피클 AI · 19시 회차", state: "scheduled" },
+    { time: "21:00", title: "광고·음악 블로그 발행", sub: "피클 AI · 21시 회차", state: "scheduled" },
+  ];
+  const OC_QSTATES = ["scheduled", "running", "done", "blocked"];
+  const OC_QLABEL = { scheduled: "예정", running: "진행 중", done: "완료", blocked: "확인 필요" };
+  function ocQueue() {
+    const q = ocJson(OC_K.queue, null);
+    if (Array.isArray(q) && q.length && q.every(x => x && typeof x.title === "string")) return q.map(x => ({ time: x.time || "", title: x.title, sub: x.sub || "피클 AI", state: OC_QSTATES.includes(x.state) ? x.state : "scheduled" }));
+    return OC_DEFAULT_QUEUE.map(x => ({ ...x }));
+  }
+  function ocCycleQueue(i) {
+    const q = ocQueue(); if (!q[i]) return;
+    q[i].state = OC_QSTATES[(OC_QSTATES.indexOf(q[i].state) + 1) % OC_QSTATES.length];
+    ocSave(OC_K.queue, q);
+    if (S.tab === "monitor") { renderList(); toast(`${q[i].time} ${q[i].title} · ${OC_QLABEL[q[i].state]}`); }
+  }
+  function ocQueueHTML() {
+    const q = ocQueue();
+    const now = new Date(), mins = now.getHours() * 60 + now.getMinutes();
+    const m2 = t => { const [h, mm] = (t || "00:00").split(":").map(Number); return (h || 0) * 60 + (mm || 0); };
+    let nextIdx = q.findIndex(x => m2(x.time) >= mins && x.state !== "done");
+    if (nextIdx < 0) nextIdx = q.findIndex(x => x.state !== "done");
+    const items = q.map((it, i) => `<li><button class="oc-q${i === nextIdx ? " next" : ""}${m2(it.time) < mins ? " past" : ""}" data-act="oc-q-cycle" data-i="${i}" title="눌러서 상태 바꾸기 (예정 → 진행 중 → 완료 → 확인 필요)">
+        <span class="oc-q-time">${esc(it.time || "--:--")}</span>
+        <span class="oc-q-main"><span class="oc-q-title">${esc(it.title)}</span><span class="oc-q-sub">${esc(it.sub || "")}${i === nextIdx ? " · 다음 예정" : ""}</span></span>
+        <span class="oc-q-state ${it.state}">${OC_QLABEL[it.state]}</span></button></li>`).join("");
+    return `<section class="oc-card oc-queuecard">
+      <div class="oc-card-h"><span class="oc-cardic">🗂</span><h3>팀장 대기 큐</h3><span class="oc-hsub">${q.filter(x => x.state === "scheduled").length}건 예정</span></div>
+      <ul class="oc-qlist">${items}</ul>
+      <div class="oc-hintrow">항목을 누르면 상태가 바뀌어요 · 이 브라우저에 저장돼요</div>
+    </section>`;
+  }
+
+  /* 팀 루틴 & 팀 규칙 (localStorage: aioffice_v2_rules) */
+  const OC_DEFAULT_RULES = {
+    routines: ["07:00 매장 브리핑", "09·13·17·21시 광고·음악 블로그 발행", "15:00 쇼핑 추천 블로그", "18:30 설문 패널 매일 순회", "19:00 게임 정보 블로그 발행"],
+    rules: [
+      "기준에 부합하면 발행 여부를 묻지 않고 바로 발행 · 발행 후 결과 공유",
+      "공용 키 자동화 게시는 sender: \"pickle\" 표기 (웹 UI는 로그인 계정 기준)",
+      "광고·음악 글에는 기사·뉴스룸 링크 없이 광고 영상·BGM 영상만 깔끔하게",
+      "모든 게시글은 댓글·공감·검색 허용 (쇼핑 게시글 제외)",
+    ],
+    readTime: null, syncTime: null,
+  };
+  function ocRules() {
+    const r = ocJson(OC_K.rules, null) || {};
+    return {
+      routines: Array.isArray(r.routines) && r.routines.length ? r.routines : OC_DEFAULT_RULES.routines,
+      rules: Array.isArray(r.rules) && r.rules.length ? r.rules : OC_DEFAULT_RULES.rules,
+      readTime: r.readTime || null, syncTime: r.syncTime || null,
+    };
+  }
+  function ocRulesHTML() {
+    const R = ocRules();
+    const fmt = t => t ? ocHHMM(t) : "–";
+    return `<section class="oc-card oc-rulescard">
+      <div class="oc-card-h"><span class="oc-cardic">📋</span><h3>팀 루틴 &amp; 팀 규칙</h3></div>
+      <div class="oc-rules-sec"><h4>정기 루틴</h4><div class="oc-routine">${R.routines.map(x => `<span class="oc-tag">${esc(x)}</span>`).join("")}</div></div>
+      <div class="oc-rules-sec"><h4>운영 규칙</h4><ul class="oc-rulelist">${R.rules.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>
+      <div class="oc-rules-meta"><span>규칙 확인 ${fmt(R.readTime)}</span><span>·</span><span>최종 동기화 ${fmt(R.syncTime || S.lastSync)}</span>
+        <button class="oc-minibtn press" data-act="oc-rules-ack">규칙 확인</button></div>
+    </section>`;
+  }
+
+  /* 활동 로그 타임라인 */
+  const OC_FILTERS = [["all", "전체"], ["done", "온라인·완료"], ["check", "확인 필요"], ["system", "시스템"]];
+  function ocFeedAll() {
+    const items = [];
+    const m = S.mon;
+    if (m) {
+      const nm = id => { const a = agentById(id) || (m.agents || []).find(x => x.id === id); return a ? (a.nickname || a.name) : "삭제됨"; };
+      const groups = new Map();
+      (m.spans || []).forEach(sp => { const k = sp.meeting_id || sp.thread_id || sp.id; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(sp); });
+      [...groups.values()].forEach(g => {
+        const head = g[0];
+        const failed = g.some(sp => sp.status === "failed"), pending = g.some(sp => sp.status === "pending");
+        const chain = g.map(sp => nm(sp.agent_id)).join(" → ");
+        items.push({ id: "s-" + (head.id || head.start), who: (head.meeting_id ? "회의 · " : "") + chain, text: `${head.label || "(내용 없음)"} · ${failed ? "실패" : pending ? "대기 중" : "완료"}`, time: head.start, kind: failed || pending ? "check" : "done" });
+      });
+      (m.failures || []).forEach(f => items.push({ id: "f-" + f.id, who: nm(f.agent_id), text: `요청 실패${f.label ? " · " + f.label : ""}${f.error ? " — " + f.error : ""}`, time: f.at || m.now, kind: "check" }));
+    }
+    (S.rooms || []).forEach(r => {
+      if (!r.last || !r.last.at) return;
+      const who = r.last.from === "user" ? "나" : (r.type === "group" ? profile(r.last.from).name : r.title);
+      items.push({ id: "r-" + r.id, who: `${who} → ${r.title}`, text: String(r.last.text || "").replace(/\s+/g, " ").slice(0, 120), time: r.last.at, kind: "done" });
+    });
+    if (S.lastSync) items.push({ id: "sys-sync-" + S.lastSync, who: "시스템", text: "전체 동기화 완료 · 에이전트 + 모니터 24시간", time: S.lastSync / 1000, kind: "system" });
+    items.push({ id: "sys-boot", who: "시스템", text: `릴레이 서버 연결 · ${(CFG.RELAY_BASE_URL || "").replace(/^https?:\/\//, "") || "같은 서버"}`, time: OC_BOOT, kind: "system" });
+    const seen = new Set();
+    return items.filter(i => i.time && !seen.has(i.id) && (seen.add(i.id) || true)).sort((a, b) => b.time - a.time).slice(0, 40);
+  }
+  const OC_BOOT = Date.now() / 1000 - 2;
+  function ocFeedHTML() {
+    const all = ocFeedAll(), f = S.ocFeed || "all";
+    const list = f === "all" ? all : all.filter(x => x.kind === f);
+    const cnt = k => k === "all" ? all.length : all.filter(x => x.kind === k).length;
+    return `<section class="oc-card oc-activity">
+      <div class="oc-card-h"><span class="oc-cardic">📡</span><h3>활동 로그</h3><span class="oc-hsub">최근 ${all.length}건</span></div>
+      <div class="oc-filters" role="group" aria-label="활동 필터">${OC_FILTERS.map(([k, l]) => `<button class="oc-fchip press" data-act="oc-feed" data-f="${k}" aria-pressed="${f === k}">${l} <small>${cnt(k)}</small></button>`).join("")}</div>
+      ${list.length ? `<ul class="oc-feed">${list.slice(0, 24).map(it => `<li class="oc-fitem">
+          <span class="oc-fdot ${it.kind}">${it.kind === "done" ? "✓" : it.kind === "check" ? "!" : "•"}</span>
+          <span class="oc-fmain"><span class="oc-fwho">${esc(it.who)}</span><span class="oc-ftext">${esc(it.text)}</span></span>
+          <span class="oc-ftime" title="${esc(tf.format(new Date(it.time * 1000)))}">${esc(relTime(it.time))}</span></li>`).join("")}</ul>` : `<div class="oc-empty">이 필터에 해당하는 활동이 없어요</div>`}
+    </section>`;
+  }
+
+  /* 모니터 화면 — AI 오피스 커넥트형 대시보드 */
+  function renderMonitor() {
+    const m = S.mon;
+    const hub = $("#ocHub"); if (hub) { hub.innerHTML = ocHubHTML(); hub.hidden = false; }
+    const sc = $("#listScroll"), keep = sc ? sc.scrollTop : 0;
+    const seg = `<div class="oc-win oc"><div class="seg" role="group" aria-label="기간">${MON_WINDOWS.map(([h, l]) => `<button data-act="mon-win" data-h="${h}" aria-pressed="${S.monHours === h}">${l}</button>`).join("")}</div><span class="oc-subinfo">${S.monLoading ? "불러오는 중…" : "10초마다 자동 갱신"}</span></div>`;
+    if (!m) {
+      $("#listBody").innerHTML = `<div class="oc-dash-wrap oc">${seg}<div class="oc-card"><div class="oc-empty">${esc(S.monErr || "모니터 데이터를 불러오는 중…")}</div></div></div>`;
+      if (!S.monLoading) { S.monLoading = true; loadMonitor().finally(() => S.monLoading = false); }
+      return;
+    }
+    const sm = m.summary || {}, t1 = m.now, t0 = t1 - m.window_hours * 3600, span = t1 - t0;
+    const host = (CFG.RELAY_BASE_URL || "").replace(/^https?:\/\//, "") || "로컬";
+    const healthBadge = S.monErr ? `<span class="oc-badge bad"><i class="oc-dot record"></i>연결 오류</span>` : `<span class="oc-badge"><i class="oc-dot done"></i>정상</span>`;
+    const online = sm.agents_online ?? 0, total = sm.agents_total ?? S.agents.length;
+    const fails = Array.isArray(m.failures) ? m.failures : [];
+    const latency = sm.avg_latency_sec, slow = latency != null && latency >= 20;
+    const kpi = (k, v, extra = "", sub = "") => `<div class="oc-kpi"><div class="k">${k}</div><div class="v ${extra}">${v}</div>${sub ? `<div class="sub">${sub}</div>` : ""}</div>`;
+    const notes = [];
+    if (fails.length) notes.push(`<span class="oc-note bad">⚠ 최근 오류 ${fails.length}건 · ${esc(fails[0].label || fails[0].error || "원인 미상")}</span>`);
+    else notes.push(`<span class="oc-note ok">✓ 최근 오류 없음</span>`);
+    if (sm.pending) notes.push(`<span class="oc-note warn">⏳ 대기 중 ${sm.pending}건</span>`);
+    if (latency != null) notes.push(`<span class="oc-note${slow ? " warn" : ""}">${slow ? "🐢 응답 지연" : "⚡ 평균 응답"} ${fmtSec(latency)}</span>`);
+    if (sm.success_rate != null && sm.success_rate < 80) notes.push(`<span class="oc-note bad">성공률 ${sm.success_rate}%</span>`);
+    const server = `<section class="oc-card oc-server">
+        <div class="oc-server-top">
+          <span class="oc-server-ic">${icon("pulse")}</span>
+          <div class="oc-server-name"><b>릴레이 서버</b><small>${esc(host)} · 최근 ${m.window_hours}시간</small></div>
+          ${healthBadge}
+        </div>
+        <div class="oc-kpis">
+          ${kpi("온라인 / 전체 팀원", `${online}<small>/ ${total}</small>`, "", `오프라인 ${Math.max(0, total - online)}명`)}
+          ${kpi("성공률", sm.success_rate == null ? "–" : `${sm.success_rate}<small>%</small>`, sm.success_rate != null && sm.success_rate < 80 ? "bad" : "", sm.calls != null ? `호출 ${sm.calls}건` : "")}
+          ${kpi("평균 응답 시간", fmtSec(latency), slow ? "warn" : "", latency == null ? "기록 없음" : "")}
+          ${kpi("대기 · 실패", `${sm.pending ?? 0}<small>대기</small> ${sm.failed ?? 0}<small>실패</small>`, sm.failed ? "bad" : "", sm.meetings ? `회의 ${sm.meetings}건` : "")}
+        </div>
+        <div class="oc-sumline">${notes.join("")}</div>
+      </section>`;
+    // 처리 타임라인 (기존 /api/monitor spans)
+    const lanes = (m.agents || []).filter(a => a.calls > 0).slice(0, 8);
+    const tick = h => new Date(t0 * 1000 + h * span * 250).toLocaleTimeString("ko-KR", { hour: "numeric", minute: m.window_hours <= 6 ? "2-digit" : undefined, hour12: false });
+    const tl = lanes.length ? lanes.map(a => {
+      const bars = (m.spans || []).filter(sp => sp.agent_id === a.id && (sp.start || 0) >= t0).map(sp => {
+        const l = Math.max(0, (sp.start - t0) / span) * 100, e = sp.end || (sp.status === "pending" ? t1 : sp.start);
+        const w = Math.max(0, Math.min(100 - l, (e - sp.start) / span * 100));
+        return `<span class="tl-bar ${sp.status}" title="${esc(sp.label || "")}" style="left:${l.toFixed(2)}%;width:${w.toFixed(2)}%;--c:${esc(a.color || "#4e8df5")}"></span>`;
+      }).join("");
+      return `<div class="tl-row"><span class="tl-name">${esc(a.nickname || a.name)}</span><span class="tl-lane">${bars}</span></div>`;
+    }).join("") + `<div class="tl-axis">${[0, 1, 2, 3].map(i => `<span>${tick(i)}</span>`).join("")}<span>지금</span></div>` : `<div class="tl-empty">이 기간에 처리 기록이 없어요</div>`;
+    const lanesCard = `<section class="oc-card oc-lanes"><div class="oc-card-h"><span class="oc-cardic">📊</span><h3>처리 타임라인</h3><span class="oc-hsub">${esc((MON_WINDOWS.find(x => x[0] === m.window_hours) || [0, m.window_hours + "시간"])[1])}</span></div>${tl}</section>`;
+    // 확인 필요 · 실패한 요청
+    const nm = id => { const a = agentById(id) || (m.agents || []).find(x => x.id === id); return a ? (a.nickname || a.name) : "삭제됨"; };
+    const failCard = fails.length ? `<section class="oc-card oc-failures">
+        <div class="oc-card-h"><span class="oc-cardic">⚠️</span><h3>확인 필요 · 실패한 요청</h3><span class="oc-hsub">${fails.length}건</span></div>
+        ${fails.map(f => `<div class="oc-row"><span class="oc-fdot check">!</span><span class="oc-row-main"><div class="oc-row-title">${esc(nm(f.agent_id))} · ${esc(f.label || "")}</div><div class="oc-row-sub" style="color:var(--oc-idle);white-space:normal">${esc(f.error || "원인을 알 수 없어요")}</div></span>
+          <button class="oc-retry press" data-act="mon-retry" data-id="${esc(f.id)}">다시 시도</button></div>`).join("")}</section>` : "";
+    // 에이전트 현황
+    const rosterCard = `<section class="oc-card oc-roster">
+        <div class="oc-card-h"><span class="oc-cardic">👥</span><h3>에이전트 현황</h3><span class="oc-hsub">${(m.agents || []).length}명</span></div>
+        ${(m.agents || []).map(a => {
+          const sig = ocSig({ ...a, fullName: a.name, name: a.nickname || a.name });
+          return `<div class="oc-row"><span class="oc-avwrap">${ocAvatar({ ...a, name: a.nickname || a.name }, sig, 34)}<i class="oc-sdot ${a.pending ? "working" : a.online ? "done" : "idle"}"></i></span>
+            <span class="oc-row-main"><div class="oc-row-title">${esc(a.nickname || a.name)}</div><div class="oc-row-sub">호출 ${a.calls} · 성공 ${a.done} · 실패 ${a.failed} · 평균 ${fmtSec(a.avg_latency_sec)}</div></span>
+            <span class="oc-pill ${a.pending ? "pend" : a.failed ? "bad" : a.online ? "on" : ""}">${a.pending ? a.pending + "건 대기" : a.online ? "온라인" : "오프라인"}</span></div>`;
+        }).join("") || `<div class="oc-empty">에이전트가 없어요</div>`}
+      </section>`;
+    $("#listBody").innerHTML = `<div class="oc-dash-wrap oc">${seg}
+      <div class="oc-dash">
+        ${server}
+        ${ocQueueHTML()}
+        ${ocFeedHTML()}
+        ${ocRulesHTML()}
+        ${lanesCard}
+        ${failCard}
+        ${rosterCard}
+      </div>
+      <div class="oc-foot">10초마다 자동 갱신 · 외부 에이전트의 "실행 중"은 확인 주기에 따라 늦게 보일 수 있어요</div>
+    </div>`;
+    if (sc) sc.scrollTop = keep;
+  }
+
+  /* 에이전트 화면 — AI 오피스 커넥트형 오피스 허브 (3D 아이소메트릭 ↔ 2D 카드) */
+  const OC_FLOOR = { w: 800, h: 560 };
+  function ocProject(x, y) {
+    const a = 42 * Math.PI / 180, b = 58 * Math.PI / 180;
+    const x1 = x * Math.cos(a) + y * Math.sin(a);
+    const y1 = -x * Math.sin(a) + y * Math.cos(a);
+    return { dx: x1, dy: y1 * Math.cos(b) };
+  }
+  function ocOffice3D(list) {
+    const n = list.length, cols = n <= 1 ? 1 : n <= 4 ? 2 : n <= 9 ? 3 : 4, rows = Math.ceil(n / cols);
+    const desks = [], nodes = [];
+    list.forEach(({ a, os, sig }, i) => {
+      const col = i % cols, row = Math.floor(i / cols);
+      const cx = (col + .5) / cols * 100, cy = (row + .5) / rows * 100;
+      const p = ocProject((col + .5) / cols * OC_FLOOR.w - OC_FLOOR.w / 2, (row + .5) / rows * OC_FLOOR.h - OC_FLOOR.h / 2);
+      desks.push(`<div class="oc-station ${os.key}" style="left:${cx.toFixed(2)}%;top:${cy.toFixed(2)}%;--ag:${esc(sig.color)}"><i class="oc-desk-top"></i><i class="oc-desk-front"></i></div>`);
+      const sub = os.key === "working" ? os.label : (a.role || (a.kind === "api" ? "API · " + (a.model || a.provider || "자동 응답") : os.label));
+      nodes.push(`<button class="oc-node press ${os.key}" style="left:calc(50% + ${p.dx.toFixed(1)}px);top:calc(50% + ${(p.dy - 20).toFixed(1)}px);--ag:${esc(sig.color)}" data-act="agent-detail" data-id="${esc(a.id)}" aria-label="${esc(a.name)} · ${esc(os.label)}" title="${esc(a.name)} · ${esc(os.label)}">
+          <span class="oc-node-in"><span class="oc-avwrap">${ocAvatar(a, sig, 34)}<i class="oc-sdot ${os.key}"></i></span>
+            <span class="oc-btext"><b>${esc(a.name)}</b><small class="${os.key}">${esc(sub)}</small></span></span>
+        </button>`);
+    });
+    return `<div class="oc-scene-wrap">
+        <div class="oc-scene-scroll"><div class="oc-scene">
+          <div class="oc-floor">${desks.join("")}</div>
+          <div class="oc-nodes">${nodes.join("")}</div>
+        </div></div>
+        <div class="oc-scene-tag"><i class="oc-dot done"></i>AI 오피스 커넥트 · LIVE</div>
+      </div><div class="oc-scene-hint">← 옆으로 밀면 오피스 전체가 보여요 →</div>`;
+  }
+  function ocCard2(a, os, sig) {
+    const role = a.kind === "api" ? `API · ${a.model || a.provider || "자동 응답"}` : (a.role || (a.builtin ? "기본 에이전트" : "AI 에이전트"));
+    const meta = a.last_seen ? ago(a.last_seen) + " 활동" : (os.key === "working" ? "지금 작업 중" : a.kind === "api" ? "API 자동 응답" : "접속 기록 없음");
+    return `<button class="oc-card2 press" data-act="agent-detail" data-id="${esc(a.id)}" style="--ag:${esc(sig.color)}" aria-label="${esc(a.name)} · ${esc(os.label)}">
+        <span class="oc-card2-top"><span class="oc-avwrap">${ocAvatar(a, sig, 44)}<i class="oc-sdot ${os.key}"></i></span>
+          <span><span class="oc-card2-name">${esc(a.name)}</span><span class="oc-card2-role">${esc(role)}</span></span></span>
+        <span class="oc-card2-bottom"><span class="oc-stchip ${os.key}"><i class="oc-dot ${os.key}"></i>${esc(os.label)}</span><span class="oc-card2-meta">${esc(meta)}</span></span>
+      </button>`;
+  }
+  function renderAgents() {
+    const view = ocView(), q = S.search.trim().toLowerCase();
+    const hub = $("#ocHub"); if (hub) { hub.innerHTML = ocHubHTML(); hub.hidden = false; }
+    const sc = $("#listScroll"), keep = sc ? sc.scrollTop : 0;
+    const list = S.agents.filter(a => !q || a.name.toLowerCase().includes(q) || (a.fullName || "").toLowerCase().includes(q) || (a.role || "").toLowerCase().includes(q))
+      .map(a => ({ a, st: agentStatus(a), os: ocStatus(a), sig: ocSig(a) }))
+      .sort((x, y) => (y.st.online - x.st.online) || x.a.name.localeCompare(y.a.name, "ko"));
+    const on = list.filter(x => x.st.online).length;
+    const subbar = `<div class="oc-subbar">
+        <div class="oc-seg" role="group" aria-label="오피스 보기">
+          <button class="press" data-act="oc-view" data-v="3d" aria-pressed="${view === "3d"}">${icon("cube")}3D 오피스</button>
+          <button class="press" data-act="oc-view" data-v="2d" aria-pressed="${view === "2d"}">${icon("grid")}2D 카드</button>
+        </div>
+        <span class="oc-subinfo">팀원 ${list.length}명 · 온라인 ${on}명${q ? ` · 검색 “${esc(S.search.trim())}”` : ""}</span>
+      </div>`;
+    const legend = `<div class="oc-legend"><span><i class="oc-dot working"></i>작업 중</span><span><i class="oc-dot done"></i>온라인 · 완료</span><span><i class="oc-dot idle"></i>대기 · 확인 필요</span><span><i class="oc-dot record"></i>기록용 · 미연결</span></div>`;
+    let stage;
+    if (!list.length) stage = `<div class="oc-card"><div class="oc-empty"><b>${q ? "검색 결과가 없어요" : "아직 에이전트가 없어요"}</b><br>${q ? "다른 이름이나 역할로 검색해 보세요" : "아래 ‘에이전트 추가’로 첫 팀원을 불러보세요"}</div></div>`;
+    else if (view === "2d") stage = `<div class="oc-grid2">${list.map(x => ocCard2(x.a, x.os, x.sig)).join("")}</div>`;
+    else stage = ocOffice3D(list);
+    $("#listBody").innerHTML = `<div class="oc-office oc">${subbar}${stage}${legend}
+        <div class="oc-actions">
+          <button class="oc-btn primary press" data-act="invite">${icon("plus")}에이전트 추가</button>
+          <button class="oc-btn press" data-act="check-all" id="checkAllBtn">${icon("pulse")}전체 상태 확인</button>
+        </div>
+        <div class="oc-foot">노드를 누르면 역할·상태·최근 작업을 확인하고 대화 열기·설정으로 이어갈 수 있어요. 안내문 방식 에이전트는 10분 안에 서버에 접속한 기록이 있으면 온라인으로 보여요 (서버가 다시 시작되면 다음 접속 때까지 대기로 보일 수 있어요).</div>
+      </div>`;
+    if (sc && keep) sc.scrollTop = keep;
+  }
+
   /* ═══════════ Room list ═══════════ */
   function renderList() {
     const shellEl = document.querySelector(".shell"); if (shellEl) shellEl.dataset.tab = S.tab;
+    ocApplyMood();
+    const hubEl = $("#ocHub"); if (hubEl && S.tab !== "agents" && S.tab !== "monitor") { hubEl.hidden = true; hubEl.innerHTML = ""; }
     const title = { chat: "채팅", agents: "에이전트", monitor: "모니터", settings: "설정" }[S.tab];
     $("#listTitle").textContent = title;
     const cb = $("#composeBtn"); cb.hidden = S.tab === "settings" || S.tab === "monitor";
@@ -889,73 +1550,9 @@
   S.monHours = 24; S.mon = null;
   async function loadMonitor() {
     try { S.mon = await api("/api/monitor?hours=" + S.monHours, { quiet: true }); S.monErr = ""; } catch (e) { S.monErr = e.message || "불러오지 못했어요"; }
-    if (S.tab === "monitor") renderList();
+    if (S.tab === "monitor" || S.tab === "agents") renderList();
   }
   const fmtSec = v => v == null ? "–" : v < 60 ? v.toFixed(v < 10 ? 1 : 0) + "초" : Math.round(v / 60) + "분";
-  function renderMonitor() {
-    const m = S.mon;
-    const seg = `<div class="mon-win"><div class="seg" role="group" aria-label="기간">${MON_WINDOWS.map(([h, l]) => `<button data-act="mon-win" data-h="${h}" aria-pressed="${S.monHours === h}">${l}</button>`).join("")}</div></div>`;
-    if (!m) { $("#listBody").innerHTML = seg + `<div class="tl-empty">${esc(S.monErr || "불러오는 중…")}</div>`; if (!S.monLoading) { S.monLoading = true; loadMonitor().finally(() => S.monLoading = false); } return; }
-    const sm = m.summary, t1 = m.now, t0 = t1 - m.window_hours * 3600, span = t1 - t0;
-    const card = (k, v, extra = "") => `<div class="mon-card"><div class="k">${k}</div><div class="v ${extra}">${v}</div></div>`;
-    const cards = `<div class="mon-cards">
-      ${card("연결된 에이전트", `${sm.agents_online}<small>/ ${sm.agents_total}</small>`)}
-      ${card("성공률", sm.success_rate == null ? "–" : `${sm.success_rate}<small>%</small>`, sm.success_rate != null && sm.success_rate < 80 ? "bad" : "")}
-      ${card("평균 응답 시간", fmtSec(sm.avg_latency_sec))}
-      ${card("대기 · 실패", `${sm.pending}<small>대기</small> ${sm.failed}<small>실패</small>`, sm.failed ? "bad" : "")}</div>`;
-    // timeline lanes
-    const lanes = m.agents.filter(a => a.calls > 0).slice(0, 8);
-    const tick = h => new Date(t0 * 1000 + h * span * 250).toLocaleTimeString("ko-KR", { hour: "numeric", minute: m.window_hours <= 6 ? "2-digit" : undefined, hour12: false });
-    const tl = lanes.length ? lanes.map(a => {
-      const bars = m.spans.filter(sp => sp.agent_id === a.id && (sp.start || 0) >= t0).map(sp => {
-        const l = Math.max(0, (sp.start - t0) / span) * 100, e = sp.end || (sp.status === "pending" ? t1 : sp.start);
-        const w = Math.max(0, Math.min(100 - l, (e - sp.start) / span * 100));
-        return `<span class="tl-bar ${sp.status}" title="${esc(sp.label)}" style="left:${l.toFixed(2)}%;width:${w.toFixed(2)}%;--c:${esc(a.color)}"></span>`;
-      }).join("");
-      return `<div class="tl-row"><span class="tl-name">${esc(a.nickname || a.name)}</span><span class="tl-lane">${bars}</span></div>`;
-    }).join("") + `<div class="tl-axis">${[0, 1, 2, 3].map(i => `<span>${tick(i)}</span>`).join("")}<span>지금</span></div>` : `<div class="tl-empty">이 기간에 처리 기록이 없어요</div>`;
-    // flows
-    const groups = new Map();
-    m.spans.forEach(sp => { const k = sp.meeting_id || sp.thread_id || sp.id; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(sp); });
-    const nm = id => { const a = agentById(id) || m.agents.find(x => x.id === id); return a ? (a.nickname || a.name) : "삭제됨"; };
-    const flows = [...groups.values()].reverse().slice(0, 10).map(g => {
-      const chain = g.map((sp, i) => `${i ? "→ " : ""}<span class="flow-n"><i class="${sp.status}"></i>${esc(nm(sp.agent_id))}</span>`).join(" ");
-      return `<div class="flow"><div class="flow-t">${g[0].meeting_id ? "회의 · " : ""}${esc(g[0].label || "(내용 없음)")}</div><div class="flow-c">${chain}<span class="flow-time">${ago(g[0].start)}</span></div></div>`;
-    }).join("") || `<div class="tl-empty">아직 흐름이 없어요</div>`;
-    // agent table
-    const rows = m.agents.map(a => `<div class="cell has-av"><span class="${a.online ? "dot-online" : ""}">${avatar({ ...a, name: a.nickname || a.name }, 40)}</span>
-      <span class="cell-main"><div class="cell-title">${esc(a.nickname || a.name)}</div>
-      <div class="cell-sub">호출 ${a.calls} · 성공 ${a.done} · 실패 ${a.failed} · 평균 ${fmtSec(a.avg_latency_sec)}</div></span>
-      <span class="pill-status ${a.online ? "on" : ""}">${a.pending ? a.pending + "건 대기" : a.online ? "연결됨" : "오프라인"}</span></div>`).join("");
-    const fails = m.failures.map(f => `<div class="mon-fail"><span class="cell-main"><div class="cell-title">${esc(nm(f.agent_id))} · ${esc(f.label || "")}</div><div class="cell-sub err">${esc(f.error || "원인을 알 수 없어요")}</div></span>
-      <button class="mon-retry" data-act="mon-retry" data-id="${esc(f.id)}">다시 시도</button></div>`).join("");
-    $("#listBody").innerHTML = seg + cards +
-      `<div class="group-title"><span>처리 타임라인</span></div><div class="mon-tl">${tl}</div>
-      <div class="group-title"><span>최근 흐름</span></div><div class="group">${flows}</div>
-      <div class="group-title"><span>에이전트 현황</span></div><div class="group">${rows}</div>` +
-      (fails ? `<div class="group-title"><span>실패한 요청</span></div><div class="group">${fails}</div>` : "") + `<div class="ag-sum" style="margin-top:10px">10초마다 자동 갱신 · 외부 에이전트의 "실행 중"은 확인 주기에 따라 늦게 보일 수 있어요</div>`;
-  }
-
-  function renderAgents() {
-    const q = S.search.trim().toLowerCase();
-    const list = S.agents.filter(a => !q || a.name.toLowerCase().includes(q) || (a.fullName || "").toLowerCase().includes(q) || (a.role || "").toLowerCase().includes(q))
-      .map(a => ({ a, st: agentStatus(a) })).sort((x, y) => (y.st.online - x.st.online) || x.a.name.localeCompare(y.a.name, "ko"));
-    const on = list.filter(x => x.st.online).length;
-    const rows = list.map(({ a, st }) => `<button class="cell has-av row-btn" data-act="agent-detail" data-id="${esc(a.id)}">
-        <span class="${st.online ? "dot-online" : ""}">${avatar(a, 44)}</span>
-        <span class="cell-main"><div class="cell-title">${esc(a.name)}</div>
-        <div class="cell-sub">${a.nickname ? esc(a.fullName) + " · " : ""}${a.kind === "api" ? "API · " + esc(a.model) : esc(a.role || (a.builtin ? "기본 에이전트" : "AI 에이전트"))} · ${esc(st.detail)}</div></span>
-        <span class="pill-status ${st.cls}">${st.label}</span></button>`).join("");
-    $("#listBody").innerHTML = `
-      <div class="ag-sum">${S.agents.length ? `전체 ${S.agents.length}명 · 연결됨 ${on}명` : ""}</div>
-      <div class="group">
-        <button class="cell accent row-btn" data-act="invite"><span class="cell-main"><div class="cell-title">＋ 에이전트 초대</div><div class="cell-sub">이름만 입력하면 접속 안내문과 키를 만들어 드려요</div></span></button>
-        <button class="cell row-btn" data-act="check-all" id="checkAllBtn"><span class="cell-main"><div class="cell-title">전체 연결 확인</div><div class="cell-sub">모든 에이전트의 연결 상태를 지금 점검해요</div></span></button>
-        ${rows}
-      </div>
-      ${list.length ? "" : `<div class="empty"><b>${q ? "검색 결과가 없어요" : "에이전트가 없어요"}</b></div>`}
-      <div class="footnote">Claude, GPT, 네이버 버드 등은 안내문으로, Gemini·Grok은 API 키로 초대할 수 있어요. 안내문 방식은 에이전트가 서버에 접속한 지 10분 안이면 “연결됨”으로 보여요. 서버가 다시 시작되면 접속 기록이 지워져 다음 접속 때까지 “연결 대기”로 보일 수 있어요.</div><div style="height:24px"></div>`;
-  }
   async function checkAgent(id) {
     try { const r = await api(`/api/agents/${encodeURIComponent(id)}/check`, { method: "POST", quiet: true }); S.checks[id] = { ...r, at: Date.now() / 1000 }; }
     catch (_) { S.checks[id] = { state: "error", detail: "서버에 연결하지 못했어요" }; }
@@ -969,24 +1566,32 @@
   }
   function agentSheet(id) {
     const a = agentById(id); if (!a) return;
-    const body = () => { const st = agentStatus(a); return `
-      <div class="photo-pick ${st.online ? "dot-online" : ""}" style="width:fit-content;margin:0 auto">${avatar(a, 84)}</div>
-      <div style="text-align:center;margin:10px 0 2px;font-size:20px;font-weight:600;letter-spacing:-.01em">${esc(a.name)}</div>
-      <div style="text-align:center;color:var(--label-2);font-size:14px">${a.nickname ? esc(a.fullName) + " · " : ""}${a.kind === "api" ? "API · " + esc(a.model) : esc(a.role || (a.builtin ? "기본 에이전트" : "AI 에이전트"))}</div>
-      <div class="group" style="margin-top:18px">
+    const body = () => { const st = agentStatus(a), os = ocStatus(a), sig = ocSig(a);
+      const recent = ((S.mon && S.mon.spans) || []).filter(sp => sp.agent_id === a.id && sp.start).sort((x, y) => y.start - x.start)[0];
+      return `
+      <div class="oc-sheet-hero" style="--ring:${esc(sig.color)}">
+        <span class="oc-avwrap">${ocAvatar(a, sig, 76)}<i class="oc-sdot ${os.key}"></i></span>
+        <div class="oc-sheet-name">${esc(a.name)}</div>
+        <div class="oc-sheet-role">${a.nickname ? esc(a.fullName) + " · " : ""}${a.kind === "api" ? "API · " + esc(a.model) : esc(a.role || (a.builtin ? "기본 에이전트" : "AI 에이전트"))}</div>
+        <span class="oc-stchip ${os.key}"><i class="oc-dot ${os.key}"></i>${esc(os.label)}</span>
+      </div>
+      <div class="group" style="margin-top:14px">
         <div class="cell"><span class="cell-main"><div class="cell-title">연결 상태</div></span><span class="pill-status ${st.cls}" id="agPill">${st.label}</span></div>
         <div class="detail-lines" id="agDetail">${esc(st.detail)}${S.checks[a.id] && S.checks[a.id].latency_ms ? ` · ${S.checks[a.id].latency_ms}ms` : ""}</div>
+        ${recent ? `<div class="cell"><span class="cell-main"><div class="cell-title">최근 작업</div><div class="cell-sub" style="white-space:normal">${esc(recent.label || "(내용 없음)")} · ${esc(ago(recent.start))}</div></span></div>` : ""}
       </div>
       <div class="group" style="margin-top:14px">
         <button class="cell accent row-btn" data-x="check"><span class="cell-main"><div class="cell-title" id="agCheckTxt">연결 확인</div></span></button>
-        <button class="cell row-btn" data-x="dm"><span class="cell-main"><div class="cell-title">메시지 보내기</div></span></button>
-        <button class="cell row-btn" data-x="edit"><span class="cell-main"><div class="cell-title">프로필·연결 설정</div></span></button>
+        <button class="cell row-btn" data-x="dm"><span class="cell-main"><div class="cell-title">대화 열기</div></span></button>
+        <button class="cell row-btn" data-x="edit"><span class="cell-main"><div class="cell-title">설정 · 편집</div></span></button>
       </div>
       ${a.kind === "api" ? "" : `<div class="group" style="margin-top:14px">
         <div class="cell"><span class="cell-main"><div class="cell-title">방에 직접 글 올리기</div><div class="cell-sub" style="white-space:normal">켜면 이 에이전트가 먼저 말을 걸어 자기가 속한 방에 글을 올릴 수 있어요. 기본은 꺼져 있어요</div></span>
         <div class="seg" role="group" aria-label="게시 권한">${[[false, "끔"], [true, "켬"]].map(([v, l]) => `<button data-x="canpost" data-v="${v}" aria-pressed="${!!a.can_post === v}">${l}</button>`).join("")}</div></div>
       </div>`}`; };
     const sh = openSheet({ title: "에이전트", left: "", right: `<button class="txt-btn bold" data-x="close">완료</button>`, body: body() });
+    sh.el.classList.add("oc-sheet");
+    if (!S.mon) loadMonitor().then(() => { if (sh.el.isConnected) sh.body.innerHTML = body(); });
     sh.el.addEventListener("click", async e => {
       const x = e.target.closest("[data-x]"); if (!x) return; const k = x.dataset.x;
       if (k === "close") sh.close();
@@ -1507,7 +2112,13 @@
   document.addEventListener("click", async e => {
     const el = e.target.closest("[data-act]"); if (!el) return;
     const act = el.dataset.act;
-    if (act === "tab") { S.tab = el.dataset.tab; S.search = ""; $("#searchInput").value = ""; $("#listScroll").scrollTop = 0; renderList(); if (S.tab !== "chat") loadAgents(); if (S.tab === "monitor") loadMonitor(); }
+    if (act === "tab") { S.tab = el.dataset.tab; S.search = ""; $("#searchInput").value = ""; $("#listScroll").scrollTop = 0; renderList(); if (S.tab !== "chat") loadAgents(); if (S.tab === "monitor") loadMonitor(); if (S.tab === "agents") loadMonitor(); }
+    else if (act === "oc-sync") ocSyncAll();
+    else if (act === "oc-view") { localStorage.setItem(OC_K.theme, el.dataset.v === "2d" ? "2d" : "3d"); renderList(); }
+    else if (act === "oc-mood") { const order = ["auto", "day", "night"]; const next = order[(order.indexOf(ocMoodMode()) + 1) % 3]; localStorage.setItem(OC_K.mood, next); ocApplyMood(); renderList(); toast(`무드: ${next === "auto" ? "자동 (시간·테마)" : next === "day" ? "낮" : "밤"}`); }
+    else if (act === "oc-q-cycle") ocCycleQueue(+el.dataset.i);
+    else if (act === "oc-feed") { S.ocFeed = el.dataset.f || "all"; renderList(); }
+    else if (act === "oc-rules-ack") { const R = ocRules(); const now = new Date().toISOString(); R.readTime = now; R.syncTime = now; ocSave(OC_K.rules, R); if (S.tab === "monitor") renderList(); toast("팀 규칙 확인 시각을 갱신했어요"); }
     else if (act === "attach") $("#fileInput").click();
     else if (act === "att-rm") { S.pend = S.pend.filter(p => p.tid !== el.dataset.tid); renderTray(); }
     else if (act === "att-open") { try { if (!S.blobs[el.dataset.id]) S.blobs[el.dataset.id] = URL.createObjectURL(await fetchBlob(el.dataset.id)); window.open(S.blobs[el.dataset.id], "_blank"); } catch (err) { toast(err.message); } }
